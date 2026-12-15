@@ -1,0 +1,1430 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[sc]{mathpazo}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[margin=25mm,top=24mm,bottom=24mm,headheight=15pt,headsep=8mm,footskip=12mm]{geometry}
+\usepackage{microtype,xcolor,enumitem,fancyhdr,titlesec,xurl}
+\definecolor{ink}{HTML}{153851}
+\definecolor{link}{HTML}{006B68}
+\usepackage[colorlinks,linkcolor=link,urlcolor=link,citecolor=link,bookmarksnumbered]{hyperref}
+\hypersetup{pdftitle={Erdos Problem 931 — Reduction and differential criteria},pdfauthor={Xiru An}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}\textsc{Erd\H os problem 931}}
+\fancyhead[R]{\small\color{ink}\nouppercase{\leftmark}}
+\renewcommand{\sectionmark}[1]{\markboth{#1}{}}
+\fancyfoot[L]{\footnotesize\color{ink}Xiru An \enspace / \enspace 15 December 2026}
+\fancyfoot[R]{\small\thepage}
+\renewcommand{\headrulewidth}{.35pt}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{.7em}{}
+\titleformat{\subsection}{\large\bfseries\color{ink}}{\thesubsection}{.65em}{}
+\titleformat{\subsubsection}{\normalsize\bfseries\color{ink}}{\thesubsubsection}{.65em}{}
+\titlespacing*{\section}{0pt}{2ex}{1.1ex}
+\titlespacing*{\subsection}{0pt}{1.75ex}{.75ex}
+\titlespacing*{\subsubsection}{0pt}{1.5ex}{.5ex}
+\setlist{leftmargin=1.9em,itemsep=.4ex,topsep=.55ex}
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{.3ex}
+\raggedbottom
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{prop}[theorem]{Proposition}
+\newtheorem{cor}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{target}[theorem]{Exclusion problem}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\definecolor{gapframe}{HTML}{B5651D}
+\definecolor{gapfill}{HTML}{FFF4E5}
+\newcommand{\leanref}[1]{\par\smallskip{\small\sloppy\noindent\textcolor{ink}{\textsf{Lean.}} #1\par}\smallskip}
+\newcommand{\leangap}[1]{\par\smallskip\noindent\fcolorbox{gapframe}{gapfill}{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{\small\sloppy\textbf{Comparison with Lean.} #1}}\par\smallskip}
+\newcommand{\C}{\mathbb C}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\F}{\mathbb F}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\G}{\mathcal G}
+\newcommand{\D}{\mathcal D}
+\newcommand{\ord}{\operatorname{ord}}
+\newcommand{\rad}{\operatorname{rad}}
+\newcommand{\degT}{\deg_T}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\dt}{(\dd t)^w}
+\newcommand{\sym}{\mathbin{\triangle}}
+\newcommand{\sourceurl}{https://github.com/peilinliu66-dev/number-theory-notes/tree/1cc7ace8ca2f4c33eba378d5360543f47472cc1d/Erdos-931}
+\newcommand{\srcfile}[2]{\href{https://github.com/peilinliu66-dev/number-theory-notes/blob/1cc7ace8ca2f4c33eba378d5360543f47472cc1d/Erdos-931/#1}{#2}}
+
+\begin{document}
+\thispagestyle{plain}
+\noindent{\huge\bfseries\color{ink} Erd\H os problem 931\par}
+\vspace{.35em}
+{\Large Reduction to marked fibres and differential criteria\par}
+\vspace{.55em}
+\noindent{\large Xiru An}\hfill 15 December 2026\par
+\medskip
+\noindent\textbf{Abstract.} For fixed $k\ge\ell\ge3$ we prove that only
+finitely many disjoint blocks of $k$ and $\ell$ consecutive positive
+integers, in that order, have products with the same prime divisors.
+A radical inequality reduces the question to pairs of rational functions
+with prescribed marked fibres. We exclude these by differential identities,
+using finite rank and coefficient calculations for the remaining ranges.
+
+\paragraph{Sources and contributions.}
+Peilin Liu introduced the proof strategy and supplied the finite
+certificate data used here \cite{liu,eqB,eqC,D}. The source revision is
+\href{\sourceurl}{\texttt{1cc7ace8ca2f}}.
+This paper gives a different reduction to the marked pairs via
+the OpenAI Lean library \cite{oailean}. It supplies the order, parity,
+projection and rank arguments detailed at the end, and gives a finite
+partition adapted to formal verification. It uses both local jet
+expansions in the marked-point calculation for triples.
+Claude and OpenAI Codex assisted with the mathematics, exposition,
+formalization, certificate generation and verification.
+
+\paragraph{Proof outline.}
+Section~\ref{sec:red} reduces an infinite set of block pairs to a
+one-pole or two-pole configuration and bounds the ratio of the pole
+orders. Section~\ref{sec:equal} handles equal lengths. For unequal lengths,
+Appendix~D treats the large ranges uniformly. The finite calculation
+separates $410$ length pairs using $1{,}624$ rank records and $144$
+higher differential identities from $13{,}259$ other pairs.
+Of the latter, $10{,}289$ are settled by bands, a strict cubic test,
+local ranks and sharper tails, $645$ by rank certificates alone and
+$2{,}325$ by explicit finite sets of exceptional slopes. The reduction
+to finitely many slopes uses a uniform bound on reduced denominators.
+
+\paragraph{Formal statement.}
+The companion Lean development states the result as
+\texttt{JSP773.erdos\_931} in \texttt{JSP773/Solution.lean}.
+The diagonal theorem is \texttt{equalLengths\_isEmpty}. For unequal lengths the proof uses
+\texttt{DFiniteSlope.unequal\_closed}, both in the namespace
+\texttt{JSP773}.
+
+\noindent\textbf{Lean.} Paragraphs headed \textsf{Lean.} name the formal counterpart of a statement. Boxes headed \emph{Comparison with Lean} record differences in the statements of individual lemmas, the grids used, and the organization of the proof.
+
+\clearpage
+\section{The reduction theorem}\label{sec:goal}
+For $N\ge1$ let $\rad N=\prod_{p\mid N}p$, with the product over primes. Put
+$F_s(z)=\prod_{i=1}^s(z+i)$. Fix integers $k\ge\ell\ge3$. The ordered version of
+\href{https://www.erdosproblems.com/931}{Erd\H os problem 931} asks for finiteness of
+\[
+ \mathcal A_{k,\ell}=\{(z_1,z_2)\in\Z_{\ge0}^2:
+ z_1+k\le z_2,\quad \rad F_k(z_1)=\rad F_\ell(z_2)\}.
+\]
+The earlier block is at least as long as the later one. The inequality makes them disjoint. Set
+\[
+ A=k-1,\qquad B=\ell-1,\qquad
+ X_i=2i-A\ (0\le i\le A),\qquad Y_j=2j-B\ (0\le j\le B).
+\]
+Write $\G_X=\{X_i\}$ and $\G_Y=\{Y_j\}$. All inverse images below are sets of geometric points, without multiplicity.
+
+\begin{definition}[Marked pairs]\label{def:pair}
+For integers $m,n\ge1$ a marked pair of orders $(m,n)$ consists of nonconstant functions $f,g\in\C(t)$ of one of the following types. Write $E_f=f^{-1}(\G_X)$ and $E_g=g^{-1}(\G_Y)$.
+\begin{itemize}
+\item[\textup{(P)}] $f,g$ are polynomials of degrees $m,n$ and $|E_f\sym E_g|\le1$.
+\item[\textup{(L)}] $f,g$ are Laurent polynomials with poles precisely at $0,\infty$. At \emph{each} pole their orders are $m,n$, respectively, and $E_f=E_g$.
+\end{itemize}
+The map degrees are $(m,n)$ in \textup{(P)} and $(2m,2n)$ in \textup{(L)}. The pair is \emph{real} if $f,g\in\mathbb R(t)$.
+\end{definition}
+\begin{definition}[Core data]\label{def:core}
+Fix $k\ge\ell\ge3$. \emph{Core data} for $(k,\ell)$ is a real marked pair $(f,g)$ of orders $(m,n)$ with $m\le n$ such that infinitely many algebraic parameter values $\tau$, with $\tau\ne0$ in case \textup{(L)}, satisfy
+\[
+ f(\tau)=2z_1+k+1,\qquad g(\tau)=2z_2+\ell+1\qquad\text{for some }(z_1,z_2)\in\mathcal A_{k,\ell}.
+\]
+\end{definition}
+The affine changes $z\mapsto 2z+k+1$ and $z\mapsto 2z+\ell+1$ carry $-k,\ldots,-1$ to $\G_X$ and $-\ell,\ldots,-1$ to $\G_Y$. So in the coordinates $f_0=(f-k-1)/2$, $g_0=(g-\ell-1)/2$ a parameter value of core data is a point where $f_0,g_0$ take the values $z_1,z_2$ themselves, and the marks are the unit grids.
+
+\begin{theorem}[Reduction]\label{thm:reduction}
+Fix $k\ge\ell\ge3$. If $\mathcal A_{k,\ell}$ is infinite, then core data for $(k,\ell)$ exist.
+\end{theorem}
+\begin{target}[Core exclusion]\label{core}
+For all $k\ge\ell\ge3$ there are no core data.
+\end{target}
+Theorem~\ref{thm:reduction} and Exclusion problem~\ref{core} together give the finiteness of every $\mathcal A_{k,\ell}$, which is Erd\H os problem 931. Section~\ref{sec:red} proves Theorem~\ref{thm:reduction}. Inside the core exclusion, \S\ref{sec:slope} confines the orders to a slope interval:
+\begin{prop}[Slope interval]\label{prop:slope}
+Core data for $(k,\ell)$ of orders $(m,n)$ satisfy
+\begin{equation}\label{eq:slope}
+ 1<\rho=\frac nm,\qquad \frac{A}{\ell}\le\rho<\frac{k}{B}.
+\end{equation}
+\end{prop}
+The core exclusion therefore reduces to the following problem, which Section~\ref{sec:equal} and Appendix~D address.
+\begin{target}[Slope form]\label{goal}
+For fixed $k\ge\ell\ge3$, rule out both types in Definition~\ref{def:pair} whenever \eqref{eq:slope} holds. The equal-length case has $k=\ell$ and the unequal-length case has $\ell<k$.
+\end{target}
+\leanref{Theorem~\ref{thm:reduction} is \texttt{glue : GlueStatement}, and \texttt{erdos931\_of\_coreExclusion} derives the Formal Conjectures statement of Erd\H os~931 from \texttt{CoreExclusion} (\texttt{Final.lean}); both are checked with no \texttt{sorry} and only the standard axioms. \texttt{CoreExclusion} is Exclusion problem~\ref{core}. Its data \texttt{OnePoleData}, \texttt{TwoPoleData} (\texttt{Interface.lean}) are written in the coordinates $f_0,g_0$ with the unit grids: a polynomial pair with at most one parameter value at which exactly one of $F_k(f_0)$, $F_\ell(g_0)$ vanishes, or $F/t^m$, $G/t^n$ with $\deg F=2m$, $\deg G=2n$, $F(0)G(0)\ne0$ and equal marked sets on $\C^\times$. The slope interval is not part of the formal statement; it has to be proved inside it, see \S\ref{sec:slope}.}
+
+\medskip
+\noindent\textbf{Guide to the exclusion argument.}
+In \S\ref{sec:local} the interpolation conditions force a differential to vanish, so its first possible Laurent coefficient must cancel. If several terms contribute, \S\ref{sec:shift} uses translations to obtain more equations on those same terms. In the cubic case, \S\ref{sec:rank} instead constructs a relation in which only one term contributes. Either argument can exclude a given slope without knowing the coefficients of $f$ and $g$.
+
+\section{From integer points to core data}\label{sec:red}
+The argument of this section is the one formalized in Lean. It uses three results of the OpenAI Lean library \cite{oailean}: a Belyi polynomial, the joint radical bound on $(\PP^1)^2$ marked by $0,1,\infty$, and the unconditional radical inequality on curves. Liu's original argument, through \cite[Theorem A]{height} and Siegel's theorem, reaches the same configurations; it is recorded in Remark~\ref{rem:original}. Neither Theorem~A nor Siegel's theorem is used in this section, including \S\ref{sec:slope}. In \cite{oailean} the joint radical bound is proved from a bound for linear forms, and the radical inequality on curves from the abc inequality over number fields by Belyi's method; neither goes through Theorem~A, although the preprint \cite{height} also derives abc from its Theorem~A. Throughout, $K=\overline{\Q}\subset\C$, heights are absolute logarithmic Weil heights, and $\log^+z=\log\max(1,z)$. A \emph{solution} is a pair $(z_1,z_2)\in\Z_{\ge0}^2$ with $z_1\le z_2$ and $\rad F_k(z_1)=\rad F_\ell(z_2)$. This is weaker than membership in $\mathcal A_{k,\ell}$, and the proofs of Lemmas~\ref{lem:surface}--\ref{lem:exceptional} use only it.
+
+\subsection{Off a curve}
+\begin{lemma}[Surface step]\label{lem:surface}
+Fix $k\ge\ell\ge3$. There are a nonzero $Q\in\Q[x,y]$ and a constant $B_0$ such that every solution with $Q(z_1,z_2)\ne0$ has $\log^+z_2\le B_0$.
+\end{lemma}
+\begin{proof}
+By Belyi's construction \cite{belyi} there is $R\in\Q[X]$ of degree $d\ge1$ with $R(-i)\in\{0,1\}$ for $1\le i\le k$ and with all finite critical values in $\{0,1\}$. At a zero of $R(R-1)$ of multiplicity $e$, $R'$ has a zero of order $e-1$, and $R'$ has no other zeros. Hence $E=R(R-1)/R'$ is a polynomial over $\Q$ with simple zeros exactly at $R^{-1}\{0,1\}$, of degree $2d-(d-1)=d+1$, and $R(R-1)$ divides $E^{N}$ for some $N$. Since $E(-i)=0$ for $1\le i\le k$ and $\ell\le k$,
+\[
+ E=F_k\,G_k=F_\ell\,G_\ell,\qquad \deg G_\ell=d+1-\ell .
+\]
+
+Put $\eta=1/(4d)$. The joint radical bound \cite{oailean} gives a nonzero $P\in\Q[w_1,w_2]$ and a constant $C$ such that every $w\in\Q^2$ with $P(w)\ne0$ and $w_1,w_2\notin\{0,1\}$ satisfies
+\[
+ (1-\eta)\big(h(w_1)+h(w_2)\big)\le \sum_{p\ \text{charged}}\log p+C .
+\]
+Here a prime $p$ is \emph{charged} when one of $w_1,1-w_1,w_2,1-w_2$ is not a $p$-adic unit, and each charged prime is counted once. Let
+\[
+ Q(x,y)=P\big(R(x),R(y)\big)\prod_{z\in\{x,y\}}R(z)\big(R(z)-1\big),
+\]
+which is nonzero since $R$ is nonconstant. Take a solution with $Q(z_1,z_2)\ne0$ and put $w=(R(z_1),R(z_2))$.
+
+Let $H=E^N/(R(R-1))\in\Q[X]$ and fix a positive integer $D_0$ clearing the denominators of the coefficients of $R,E,G_\ell$ and $H$. The primes dividing $D_0$ contribute at most $\log\rad D_0=O(1)$. At any other charged prime $p$ both $w_i$ are $p$-integral, so $p\mid R(z_i)(R(z_i)-1)$ in $\Z_{(p)}$ for some $i$, hence $p\mid E(z_i)$ by $E^N=R(R-1)H$. (The identity $R(R-1)=R'E$ alone would not allow cancelling $R'$ here.) If $i=2$, then $p\mid F_\ell(z_2)$ or $p\mid G_\ell(z_2)$. In the first case equal prime supports give $p\mid F_k(z_1)$, which divides $E(z_1)$ in $\Z_{(p)}$ because $E=F_kG_k$ and $G_k$, the quotient of $G_\ell$ by a monic integer polynomial, is $p$-integral. So every such prime divides the integer $D_0^2E(z_1)G_\ell(z_2)$, and a prime charged on both axes is counted once. This integer is nonzero: $Q(z_1,z_2)\ne0$ gives $R(z_i)(R(z_i)-1)\ne0$, hence $E(z_i)\ne0$ by $R(R-1)=R'E$, and so $G_\ell(z_2)\ne0$. Therefore
+\[
+ \sum_{p\ \text{charged}}\log p\le (d+1)\log^+z_1+(d+1-\ell)\log^+z_2+O(1).
+\]
+On the other side $h(R(z))\ge d\log^+z-O(1)$ for integers $z\ge0$. Combining,
+\[
+ \big(d-\tfrac14\big)\big(\log^+z_1+\log^+z_2\big)\le (d+1)\log^+z_1+(d+1-\ell)\log^+z_2+O(1),
+\]
+that is $(\ell-\frac54)\log^+z_2\le\frac54\log^+z_1+O(1)\le\frac54\log^+z_2+O(1)$. Since $\ell\ge3$, this bounds $\log^+z_2$.
+\end{proof}
+\leanref{\texttt{surface\_step} and \texttt{joint\_bound} (\texttt{Surface.lean}), using \texttt{exists\_belyi} and \texttt{jointRadicalBound (Fin 2)} from \cite{oailean}. The formal hypothesis is $x\le y$, as here.}
+
+\subsection{Finiteness on a curve}
+Over $K$ the zero set of $Q$ is a finite union of irreducible plane curves. By Lemma~\ref{lem:surface} only finitely many solutions lie off all of them. Fix one such curve $\Gamma$ containing a solution (there are at most $\deg Q$ of them), let $C$ be its smooth projective model over $K$, and let $f_0,g_0\in K(C)$ be the two coordinate functions, so $K(C)=K(f_0,g_0)$. Put
+\[
+ T=\big(1,\ f_0+1,\ g_0+1,\ F_k(f_0)F_\ell(g_0)\big),
+\]
+and write $I$ for the set of poles of $f_0$ or $g_0$, and
+\[
+ E_1=f_0^{-1}\{-k,\ldots,-1\}\setminus I,\qquad E_2=g_0^{-1}\{-\ell,\ldots,-1\}\setminus I .
+\]
+No entry of $T$ vanishes identically, since at a lifted solution all entries are positive integers, and $f_0+1,g_0+1$ generate $K(C)$. Write $\deg T>0$ for the degree of $T^*\mathcal O(1)$. The places where some entry of $T$ has a zero or a pole form $M=I\cup E_1\cup E_2$: at a point of $I$ one of $f_0+1,g_0+1$ has a pole, and outside $I$ the zeros of $f_0+1$ lie in $E_1$, those of $g_0+1$ lie in $E_2$, and those of the last entry are exactly $E_1\cup E_2$. Let $V=E_1\cap E_2$, the common zeros of $F_k(f_0)$ and $F_\ell(g_0)$, as a reduced divisor. Then $M\setminus V=I\cup(E_1\sym E_2)$.
+
+\begin{lemma}[Finiteness on a curve]\label{lem:curvefinite}
+If the genus $\gamma$ of $C$ is at least two, or if $|V|<2\gamma-2+|M|$, then $\Gamma$ contains only finitely many solutions.
+\end{lemma}
+\begin{proof}
+Discard the finitely many solutions at singular points of $\Gamma$. Each remaining solution has a unique lift $P\in C$, because the normalization is an isomorphism over the smooth affine part of $\Gamma$. For a point $T(P)$ with entries in a number field $E$, write $\rad_E(T(P))$ for its truncated logarithmic radical: the sum over finite places of $E$ at which some ratio of entries is not a unit, of the logarithm of the norm, divided by $[E:\Q]$. At a lifted solution $T(P)=(1,z_1+1,z_2+1,F_k(z_1)F_\ell(z_2))$ has integer entries, so with $E=\Q$ the charged primes are those dividing $(z_1+1)(z_2+1)F_k(z_1)F_\ell(z_2)$. As $z_1+1\mid F_k(z_1)$ and $z_2+1\mid F_\ell(z_2)$, equal prime supports give $p\mid F_k(z_1)$ and $p\mid F_\ell(z_2)$ for every charged $p$.
+
+We turn this into a bound by a local height. Fix a number field $L$ over which $C$, $f_0$, $g_0$ and all points of $M$ are defined. The lifts $P$ are then $L$-rational. Outside a finite set of rational primes, which includes those ramified in $L$, $C$ has a smooth proper model on which $f_0,g_0$ extend to morphisms to $\PP^1$. On it the reduced fibres of $f_0$ over $-k,\ldots,-1,\infty$ and of $g_0$ over $-\ell,\ldots,-1,\infty$ are the unions of the sections of the corresponding points of $C$, and the sections of distinct points of $M$ are disjoint. This holds after clearing finitely many denominators and excluding the finitely many primes above which two such sections meet. Let $p$ be a charged prime outside this set and $v\mid p$ a place of $L$. The reduction of $P$ at $v$ has $f_0\equiv-i$ and $g_0\equiv-j$ for some $i,j$, both finite. So it lies on the section of a point $Q_1\in f_0^{-1}(-i)$ and on that of a point $Q_2\in g_0^{-1}(-j)$. These sections meet, hence coincide, so $Q_1=Q_2$. At this point both $f_0$ and $g_0$ are finite and marked, so it lies in $V=E_1\cap E_2$. Therefore $\lambda_{V,v}(P)\ge\log Nv$ for the local height of the reduced divisor $V$, and since $p$ is unramified in $L$,
+\[
+ \frac1{[L:\Q]}\sum_{v\mid p}\log Nv=\log p .
+\]
+So the whole of $\log p$ is covered, not merely a share of it. If $V=\varnothing$, no charged prime is good. The local heights at the excluded places and at the archimedean places are bounded below, and the excluded primes contribute $O(1)$ to the radical. Hence
+\[
+ \rad_\Q\big(T(P)\big)\le h_V(P)+O(1),
+\]
+where $h_V$ is a Weil height for the reduced divisor $V$. On a curve, for every $\varepsilon>0$,
+\[
+ h_V(P)\le\Big(\frac{|V|}{\deg T}+\varepsilon\Big)\,h(T(P))+O_\varepsilon(1),
+\]
+To see this, take a rational number $0<\varepsilon'<\varepsilon$. A positive integer multiple of $(|V|/\deg T+\varepsilon')T^*\mathcal O(1)-V$ is a divisor of positive degree on the curve $C$, hence ample, which gives the bound with $\varepsilon'$ and so with $\varepsilon$, since $h(T(P))\ge0$. The $\varepsilon$ cannot in general be dropped.
+
+The unconditional radical inequality on curves \cite{oailean} applies to the four entries of $T$, which are nonzero and generate $K(C)$. It says: if $c>0$ and either $\gamma\ge2$ or $\deg T<c\,(2\gamma-2+|M|)$, then for each fixed $u>0$ there is a constant $C_u$ such that
+\[
+ h(T(P))\le c\,\rad_E(T(P))+C_u\,[E:\Q]^u\big(1+\delta_E\big)
+\]
+for every point $P\in C\setminus M$ and every number field $E$ containing the entries of $T(P)$, where $\delta_E$ is the normalized logarithmic discriminant of $E$. The error term depends on $E$ itself, not only on its degree. Off $M$ no entry of $T$ vanishes or has a pole, so $T(P)$ and its radical are defined; lifted solutions lie off $M$, since their entries are positive integers. We use the inequality only with $E=\Q$, which is legitimate because the entries of $T(P)$ are integers, whether or not $P$ is rational; the error term is then a constant. Put $D_T=\deg T$, $v=|V|$ and $b=2\gamma-2+|M|$. If $\gamma\ge2$, choose $c>0$ with $cv<D_T$. Otherwise the hypothesis gives $b>v$, and we choose $D_T/b<c<D_T/v$, with no upper bound if $v=0$. Then choose $0<\varepsilon<1/c-v/D_T$, so that $\delta=1-c(v/D_T+\varepsilon)>0$. The two inequalities give $h(T(P))\le(1-\delta)h(T(P))+O(1)$. So $h(T(P))$ is bounded, and as $h(T(P))\ge\log(z_2+1)$, only finitely many solutions lie on $\Gamma$. A curve on which one coordinate is constant is included. A constant coordinate equal to a mark has no solution, since $z_1,z_2\ge0$. If, say, $f_0$ is constant and $g_0$ is not, then $V=\varnothing$, $I\ne\varnothing$ and $E_2$ has at least $3$ points because $\ell\ge3$, so $b\ge2>v$.
+\end{proof}
+\leanref{\texttt{curve\_finite} (\texttt{CurveFinite.lean}) with \texttt{rad\_le\_commonZeros} (\texttt{CurveRadical.lean}) and the unconditional \texttt{Sufficiency} assembled in \texttt{Unconditional.lean}; the curves are produced by \texttt{reduce\_to\_curves} (\texttt{Gluing.lean}).}
+
+\subsection{Exceptional curves}
+\begin{lemma}[Exceptional curves]\label{lem:exceptional}
+Suppose the hypothesis of Lemma~\ref{lem:curvefinite} fails. Then $\gamma=0$, $I\ne\varnothing$ and $|I\cup(E_1\sym E_2)|\le2$. There are a function $t$ with a simple pole at a point $O_2\in I$ and no other pole, polynomials $p_f,p_g\in K[t]$, a value $a\in K$ and an integer $\mu\ge0$ with
+\[
+ f_0=\frac{p_f(t)}{(t-a)^{\mu}},\qquad g_0=\frac{p_g(t)}{(t-a)^{\mu}},
+\]
+where $\mu=0$ if $I=\{O_2\}$, and otherwise $I=\{O_1,O_2\}$ with $t(O_1)=a$.
+\end{lemma}
+\begin{proof}
+Failure means $\gamma\le1$ and $2\gamma-2+|M\setminus V|\le0$. Since $f_0$ or $g_0$ is nonconstant, $I\ne\varnothing$, which excludes $\gamma=1$. Hence $\gamma=0$ and $|I\cup(E_1\sym E_2)|=|M\setminus V|\le2$. As $K$ is algebraically closed, $C\simeq\PP^1$ and there is $t$ with a single simple pole at a chosen $O_2\in I$. A function with poles only at $O_2$ is a polynomial in $t$. A function with poles only at $O_1,O_2$ becomes one after multiplication by a power of $t-a$, where $a=t(O_1)$; take the larger of the two powers for $f_0$ and $g_0$.
+\end{proof}
+\leanref{\texttt{exceptional\_shape}, \texttt{exceptional\_curve\_shape} (\texttt{Exceptional.lean}) and \texttt{exceptional\_param} (\texttt{GenusZero.lean}).}
+
+\subsection{Parameter values, descent and poles}
+In the situation of Lemma~\ref{lem:exceptional}, with $\Gamma$ carrying infinitely many solutions, all but finitely many solutions on $\Gamma$ come from a parameter value $\tau=t(P)\in K$ with $\tau\ne a$, and
+\[
+ p_f(\tau)=z_1(\tau-a)^{\mu},\qquad p_g(\tau)=z_2(\tau-a)^{\mu}.
+\]
+Put $P_A=\prod_{i=1}^k\big(p_f+i(t-a)^{\mu}\big)$ and $P_B=\prod_{j=1}^\ell\big(p_g+j(t-a)^{\mu}\big)$. At a value $\tau\ne a$, and at any finite $\tau$ if $\mu=0$, one has $P_A(\tau)=(\tau-a)^{k\mu}F_k(f_0(\tau))$ and $P_B(\tau)=(\tau-a)^{\ell\mu}F_\ell(g_0(\tau))$, and $\tau\notin I$. So such a value at which exactly one of $P_A,P_B$ vanishes is a point of $E_1\sym E_2$. At $\tau=a$ with $\mu>0$ the cleared products can vanish without any mark, which is why $a$ is set aside. Thus there is at most one such value when $\mu=0$, and none other than $a$ when $I$ has two points. Call these the \emph{matching conditions}.
+
+\begin{lemma}[Descent]\label{lem:descent}
+In this situation, after a M\"obius change of parameter, $K(f_0,g_0)=K(t)$, $f_0$ and $g_0$ have rational coefficients, and all but finitely many solution parameters are rational.
+\end{lemma}
+\begin{proof}
+Since $C$ is the smooth model of $\Gamma$, $K(f_0,g_0)=K(C)=K(t)$. So $t$ is a rational function of $(f_0,g_0)$. Let $\Sigma\subset\Gamma$ be the finite set of singular points of $\Gamma$ together with the points where this function is not regular. It is fixed once and for all, independently of the conjugations below. Distinct solutions off $\Sigma$ have distinct parameters. The curve $\Gamma$ contains infinitely many rational points, so $\sigma\Gamma=\Gamma$ for every $\sigma\in\operatorname{Gal}(K/\Q)$. Then $(\sigma f_0,\sigma g_0)$, as functions of $\sigma t$, is a second birational parametrization of $\Gamma$, so $\sigma f_0=f_0\circ\phi_\sigma$ and $\sigma g_0=g_0\circ\phi_\sigma$ for a M\"obius map $\phi_\sigma$. If $\tau$ is the parameter of a rational solution $(z_1,z_2)$ off the finite set, then $\sigma\tau$ is its parameter for the conjugate parametrization, so $\phi_\sigma(\sigma\tau)=\tau$. After a M\"obius change of $t$ sending the parameters of three rational solutions off $\Sigma$ to $0,1,\infty$, each $\phi_\sigma$ fixes these three points, so $\phi_\sigma=\mathrm{id}$. Thus $\sigma f_0=f_0$ and $\sigma g_0=g_0$, so $f_0,g_0$ have rational coefficients. Also $\sigma\tau=\tau$ for every parameter of a solution off $\Sigma$, so all these parameters are rational.
+\end{proof}
+\leanref{The formal proof passes through the parametrized statement \texttt{PolyFinite} (\texttt{PolyReduction.lean}), reached through \texttt{Param.lean} and \texttt{Matching.lean}. \texttt{PolyFinite} takes arbitrary $p_f,p_g,a,\mu$ with the matching conditions and forgets that $t$ generates $K(C)$. The formal proof therefore first moves $\infty$ to a rational point that is neither a pole nor a mark (\texttt{Normal.toCurve}, \texttt{Glue/Normalize.lean}; \texttt{exists\_curve}, \texttt{Glue/Step1.lean}). It then uses L\"uroth's theorem (\texttt{exists\_curve\_gen}, \texttt{Glue/Step2.lean}). L\"uroth gives a generator $s$ with $K(f_0,g_0)=K(s)$, which can be strictly smaller than $K(t)$, as $f_0=g_0=t^2$ shows; it does not show that the old parameter generates. The configuration bound passes to $s$, because the pole set, the marked sets and their symmetric difference for $t$ are the full inverse images of those for $s$ under the finite map $t\mapsto s$. In the text the normalization parameter already generates, so no such step is needed. The formal proof then carries out the descent above (\texttt{exists\_curve\_rat}, \texttt{descent\_step}, \texttt{Glue/Step3.lean}).}
+
+\begin{lemma}[Pole configurations]\label{lem:poles}
+In the situation of Lemma~\ref{lem:descent}, with $f_0,g_0$ defined over $\Q$, assume moreover that $\Gamma\cap\mathcal A_{k,\ell}$ is infinite. Then the pole set $I$ is Galois stable and one of the following holds.
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item $|I|=1$. Then $f=2f_0+k+1$, $g=2g_0+\ell+1$ in a rational parameter form core data of type \textup{(P)}, with the parameters of all but finitely many points of $\Gamma\cap\mathcal A_{k,\ell}$ as the values $\tau$.
+\item $I$ consists of two rational points. Then only finitely many solutions occur, which contradicts the hypothesis.
+\item $I$ consists of two conjugate non-real points. Then only finitely many solutions occur, which contradicts the hypothesis.
+\item $I$ consists of two real quadratic conjugate points. Then $f,g$ as in \textup{(a)}, in a real parameter, form core data of type \textup{(L)}.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(a) The single pole is Galois fixed, hence rational. In $s=1/(t-p)$, or $s=t$ if the pole is at $\infty$, the functions become polynomials with rational coefficients. Both are nonconstant, since a constant coordinate is covered by Lemma~\ref{lem:curvefinite}. By the matching conditions $|E_f\sym E_g|\le1$. Each value of $z_1$ is taken at no more than $\deg f_0$ parameters, so along the infinitely many points of $\Gamma\cap\mathcal A_{k,\ell}$ we have $z_1\to\infty$ and the parameters tend to the pole. Comparing leading terms with $z_1\le z_2$ gives $\deg f_0\le\deg g_0$. By Lemma~\ref{lem:descent} all but finitely many of these parameters are rational, so they satisfy Definition~\ref{def:core}; the condition $z_1+k\le z_2$ there holds because the points lie in $\mathcal A_{k,\ell}$. The hypothesis is needed: for $k=\ell$, $f_0=g_0=t$ has infinitely many solutions $(z,z)$ and no point of $\mathcal A_{k,\ell}$, hence gives no core data.
+
+(b) Take a rational parameter carrying the poles to $0,\infty$. The inverse image of the affine part of the curve is $C\setminus I$. Its coordinate ring is finite over that of the affine curve by finiteness of normalization. Thus $t$ and $t^{-1}$ satisfy monic equations with coefficients polynomial in $f_0,g_0$ over $\Q$. Choose a positive integer $N$ clearing all coefficient denominators. At an integral solution, replacing a root $u$ of either degree-$d$ equation by $Nu$ and multiplying the equation by $N^d$ gives a monic integer equation for $Nu$. Hence $Nt,N/t\in\Z$. Their product is $N^2$, allowing only finitely many parameters.
+
+(c) By Lemma~\ref{lem:descent} all but finitely many solution parameters are rational, hence real. As $f_0$ has no real pole, it is bounded on the compact set $\PP^1(\mathbb R)$. Hence $z_1$ is bounded, and each value of $z_1$ is taken at no more than $\deg f_0$ parameters.
+
+(d) Each map has a nonempty Galois-stable pole set, so it has both poles, with equal orders at the two points. Let $p,p'$ be the two poles, real and conjugate over a real quadratic field $\Q(\sqrt d)$. The real fractional linear change $s=(t-p)/(t-p')$ carries them to $0,\infty$; we carry $I$, $E_1$, $E_2$ along with it. Its coefficients lie in $\Q(\sqrt d)\subset\mathbb R$, so $f,g$ keep real coefficients in $s$, and a rational parameter $t$ goes to an algebraic, though in general not rational, value of $s$, which Definition~\ref{def:core} allows. Functions regular on $\C^\times$ with only these poles are Laurent polynomials. The matching conditions give $E_f=E_g$. As in (a), $m\le n$, and the parameters of the points of $\Gamma\cap\mathcal A_{k,\ell}$, all nonzero after the change, give the values $\tau$ of Definition~\ref{def:core}. Finally $2(-k+i)+k+1=X_i$ and $2(-\ell+j)+\ell+1=Y_j$, so the stated changes carry the marks to the grids and preserve all pole orders.
+\end{proof}
+\leanref{\texttt{classify}, \texttt{one\_pole}, \texttt{poles\_cases} (\texttt{Glue/Step4.lean}), \texttt{two\_rat} (\texttt{Glue/TwoRat.lean}) and \texttt{Glue/TwoConj.lean}, which produce \texttt{OnePoleData} and \texttt{TwoPoleData}.}
+
+\begin{proof}[Proof of Theorem~\ref{thm:reduction}]
+Suppose $\mathcal A_{k,\ell}$ is infinite. Its elements are solutions, so by Lemma~\ref{lem:surface} all but finitely many of them lie on the finitely many curves of \S2.2. Fix from the start one such curve $\Gamma$ with $\Gamma\cap\mathcal A_{k,\ell}$ infinite, and use only this infinite set from now on. This matters: for $k=\ell$ the diagonal carries infinitely many solutions $(z,z)$ and no element of $\mathcal A_{k,\ell}$. By Lemma~\ref{lem:curvefinite}, $\Gamma$ is exceptional. Lemmas~\ref{lem:exceptional} and~\ref{lem:descent} put it in the parametrized form with rational data. Lemma~\ref{lem:poles} applies to $\Gamma$, rules out cases (b) and (c), and gives core data in cases (a) and (d).
+\end{proof}
+
+\begin{remark}[The original argument]\label{rem:original}
+Liu's \S1 \cite{liu} reaches the same configurations by a different route. The Lean development follows the route given above. In the original argument, \cite[Theorem A]{height} on $\PP^1\times\PP^1$, with $D_0$ the vertical fibres over $-k,\ldots,-1,\infty$ and the horizontal fibres over $-\ell,\ldots,-1,\infty$, gives, outside a proper closed subset,
+\[
+ (k-\tfrac54)\log^+z_1+(\ell-\tfrac54)\log^+z_2\le\log\rad\big(F_k(z_1)F_\ell(z_2)\big)+O(1)\le k\log^+z_1+O(1).
+\]
+Here $K+D_0$ has bidegree $(k-1,\ell-1)$, $\varepsilon=1/4$, and each prime meeting the finite divisor counts once. Since $z_2\ge z_1$, this bounds $z_1$ once $\ell\ge3$. The $S$-unit equation handles fixed coordinates, and the exceptional component descends to $\Q$. Siegel's theorem on integral points then replaces Lemmas~\ref{lem:curvefinite} and~\ref{lem:exceptional}. Over a smooth model with good reduction outside a finite set $S$ of places, the lifts are $S$-integral on the complement of $I\cup(E_1\sym E_2)$. A rational prime dividing only one of the two products cannot occur. Hence the normalization has genus zero and at most two punctures. Lemma~\ref{lem:poles} is then argued as above; in case (c), a function without real poles is bounded on the compact set $C(\mathbb R)$.
+\end{remark}
+
+\subsection{The slope interval inside the core exclusion}\label{sec:slope}
+The three results below are proved inside the core exclusion: their hypotheses are core data, and the formal statement \texttt{CoreExclusion} contains none of them.
+
+\begin{lemma}[Orders and counting]\label{lem:count}
+For core data of orders $(m,n)$ one has $n>m$ and $Am\le\ell n$, $Bn\le km$.
+\end{lemma}
+\begin{proof}
+Each value of $z_1$ is taken at no more than $\deg f$ parameters, so we can choose parameter values with $z_1\to\infty$ and a subsequence tending in $\PP^1(\C)$ to a pole, which is a common pole of $f$ and $g$. The local leading terms give $z_2\asymp z_1^{n/m}$, consistent with $m\le n$. Along the parameters
+\[
+ \frac{g(\tau)}{f(\tau)}=\frac{2z_2+\ell+1}{2z_1+k+1}>1,
+\]
+since $z_2\ge z_1+k$. It remains to exclude $n=m$. We do this locally. The global finiteness theorem of \cite{power} would also exclude it, but its \S1 uses \cite[Theorem A]{height} and Siegel's theorem.
+
+\emph{Type \textup{(P)}.} The ratio $a=\operatorname{lc}(g)/\operatorname{lc}(f)$ is real and is the limit of $g/f$ along the parameters, so $a\ge1$. In the coordinates $f_0,g_0$ the marks are the intervals $\{-k,\ldots,-1\}$ and $\{-\ell,\ldots,-1\}$, the leading ratio is still $a$, and $|E_f\sym E_g|\le1$. The Proposition of \cite[\S2]{power}, which is local, shows that $g_0$ is affine in $f_0$. The argument of \cite[\S3]{power} excludes an affine relation. If $g_0=af_0+b$, every level of $f_0$ has a preimage, so the two target sets $\{-k,\ldots,-1\}$ and $(\{-\ell,\ldots,-1\}-b)/a$ differ by at most one point. Hence $k\le\ell+1$, and $g_0-f_0$ is $0$, or for $k=\ell+1$ possibly $1$. Both contradict $z_2-z_1\ge k$ at the parameters.
+
+\emph{Type \textup{(L)}.} Here $M=2m$ is the common degree of the two maps. Let $\alpha_1,\alpha_2\in\mathbb R^\times$ be the limits of $g/f$ at the poles $0$ and $\infty$. Let $S(z)$ be the average of $g^2$ over the fibre $f=z$, counted with multiplicity, and $T(z)$ the average of $f^2$ over the fibre $g=z$. As in the proof of Lemma~\ref{lem:upper}, these are field traces divided by $M$. They are polynomials: $f$ has its poles exactly at $0$ and $\infty$, so $\C[t,t^{-1}]$ is integral over $\C[f]$ and contains $g^2$; likewise for $T$. Exactly $m$ sheets approach each pole, so $S,T$ are real quadratic polynomials with leading coefficients
+\[
+ u=\frac{\alpha_1^2+\alpha_2^2}2,\qquad v=\frac{\alpha_1^{-2}+\alpha_2^{-2}}2,\qquad uv\ge1,
+\]
+the last by the Cauchy--Schwarz inequality. For $j\ge3$ let $\epsilon_j=0$ for $j$ odd and $\epsilon_j=1$ for $j$ even, and $D_j=(j-1)^2-\epsilon_j>0$. Then $\epsilon_k$ and $A^2$ are the least and largest values of $X^2$ on $\G_X$, and likewise for $\G_Y$. Since $E_f=E_g$, every point over a mark $X\in\G_X$ maps under $g$ into $\G_Y$, so $\epsilon_\ell\le S(X)\le B^2$. Let $x_0=\sqrt{\epsilon_k}\in\G_X$. Averaging $S$ over $\pm A$ and over $\pm x_0$ and subtracting removes the linear term:
+\[
+ uD_k=\frac{S(A)+S(-A)}2-\frac{S(x_0)+S(-x_0)}2\le B^2-\epsilon_\ell=D_\ell .
+\]
+In the same way $vD_\ell\le D_k$. With $uv\ge1$ both are equalities and $uv=1$, so equality holds in Cauchy--Schwarz and $\alpha_1^2=\alpha_2^2=u=D_\ell/D_k$.
+
+If $k>\ell$, then $D_k>D_\ell$, so $|g/f|\to\sqrt u<1$ at both poles. This contradicts $g/f>1$ along parameters tending to a pole.
+
+If $k=\ell$, then $u=1$. The two averages above then attain the bounds $B^2$ and $\epsilon_\ell$, so every point over $\pm A$ and over $\pm x_0$ has $g^2=f^2$. These are at least three distinct marks, and their fibres contain at least $3M-M=2M$ distinct points, because the ramification of $f$ away from its poles totals $(2M-2)-2(m-1)=M$. At each pole $g^2-f^2=(g-\alpha f)(g+\alpha f)$ with $\alpha^2=1$ and $g-\alpha f$ of order less than $m$, so $g^2-f^2$ has a pole divisor of degree at most $2(2m-1)=2M-2$. Hence $g^2=f^2$ identically. Then $g=f$, which contradicts $z_2\ge z_1+k$, or $g=-f$, which contradicts $f(\tau),g(\tau)>0$. So $n>m$ in both types.
+
+Let $b_0$ be the number of poles, either one or two. A map of degree $b_0m$ has total ramification $2b_0m-2$ by Riemann--Hurwitz. Its poles account for $b_0(m-1)$, so counting distinct preimages gives
+\[
+ b_0Am+2-b_0\le |E_f|\le b_0km,\qquad
+ b_0Bn+2-b_0\le |E_g|\le b_0\ell n.
+\]
+The loss at a marked point of local degree $e$ is exactly $e-1$. Since the sizes differ by at most $2-b_0$, comparison gives both inequalities.
+\end{proof}
+\leanref{For $k>\ell\ge3$ the equal orders are excluded by
+\texttt{OnePoleData.not\_equal\_degree} and \texttt{twoPole\_ne\_of\_three}.
+The inequalities $Am\le\ell n$ follow from \texttt{OnePoleData.lower\_degree\_bound}
+and \texttt{LCount.lower\_bound\_of\_matching}. In particular, omitting $\rho=1$
+from the two open chains for $(4,3)$ and $(5,4)$ loses no candidate of either type.}
+
+\begin{lemma}[The upper endpoint]\label{lem:upper}
+Let $k\ge\ell\ge3$ and let $f,g$ be a real marked pair of either type with $n>m$. Then $Bn<km$.
+\end{lemma}
+\begin{proof}
+For $k=\ell$ we use the strict degree bound of \cite[theorem and \S5]{boundary}. In its exact-matching form, for a common pole set of size $b_0$ as above and total degrees $M,N$, it gives $BN+2-b_0<kM$ except for equal lengths and $M=N=1$. In its polynomial form with one unmatched point it gives $BN<kM$. The affine changes $(f+A)/2,(g+B)/2$ put our grids in the required unit spacing. Reality and equal orders at the two poles hold in case \textup{(L)}. Taking $M=b_0m,N=b_0n$ gives the claim since $n>m$.
+
+For $k>\ell$ we give the argument. The counting inequalities in the proof of Lemma~\ref{lem:count} use only the marked-pair assumptions. If $Bn=km$, then $|E_f|=b_0km$ and $|E_g|=b_0Bn+2-b_0$. Thus $E_f\subseteq E_g$, every marked $f$-point is simple, and every ramification point of $g$ away from the poles is marked. There is one extra $g$-point in \textup{(P)} and none in \textup{(L)}.
+
+Put $P(X)=\prod_i(X-X_i)$, $Q(Y)=\prod_j(Y-Y_j)$,
+$W_i=(-1)^i\binom Ai$, $Z_j=(-1)^j\binom Bj$. Consider the rational function
+\[
+ H=\frac{(-2)^A A!\,\dd f/P(f)}{(-2)^B B!\,\dd g/Q(g)}.
+\]
+At a common point over $(X_i,Y_j)$ with $g$-degree $d$ the two forms have simple poles of residues $W_i,dZ_j$ by the local computation in Lemma~\ref{lem:res}, which is independent of the slope. Thus $H=W_i/(dZ_j)$ there. At an extra $g$-point $H$ vanishes. Elsewhere away from the poles of the maps the denominator has no zero. At a common pole the forms have orders $Am-1,Bn-1$ respectively, by differentiating the principal terms. Hence $H$ has pole order $Bn-Am=m$ there.
+
+Write $e_f(t)$ for the local degree of $f$ at $t$. Consider the normalized trace
+\[
+ L(z)=\frac{1}{b_0m}\sum_{f(t)=z} e_f(t)H(t)^2.
+\]
+On a general fibre the sum is the field trace of $H^2$ for $\C(t)/\C(f)$, hence rational in $z$. As $z$ tends to a finite branch value, exactly $e_f(t)$ sheets coalesce at each point $t$ in its fibre. Regularity of $H$ there gives a finite limit equal to the displayed sum, so $L$ has no finite pole and is a polynomial. It is real by conjugation.
+
+At every pole $P_0$ of $f$ the ratio $H/f$ has a finite nonzero real limit $c_{P_0}$. Since exactly $m$ sheets approach each such pole, $L(z)/z^2$ tends to $b_0^{-1}\sum_{P_0}c_{P_0}^2>0$. Thus $L$ is a strictly convex quadratic. At $X_0,X_A$ we have $|W_i|=1$ and $d|Z_j|\ge1$, hence $|H|\le1$. All marked values of $H$ are nonzero real numbers, so convexity gives $0<L(X_i)\le1$, strictly below one at interior marks. Jensen's inequality for $s^{-1/2}$ now gives
+\[
+ \sum_{f(t)=X_i} d(t)|Z_{j(t)}|
+ =|W_i|\sum_{f(t)=X_i}\frac1{|H(t)|}
+ \ \ge\ b_0m|W_i|L(X_i)^{-1/2}.
+\]
+Each interior level gives a strict improvement over $b_0m|W_i|$. Summing and then including any extra $g$-point gives
+\[
+ b_0n2^B=b_0n\sum_j|Z_j|
+ \ \ge\ \sum_{t\in E_f}d(t)|Z_{j(t)}|
+ \ >\ b_0m\sum_i|W_i|=b_0m2^A .
+\]
+Hence $n/m>2^{A-B}=2^{k-\ell}$. But $2^{k-\ell}\ge k/(\ell-1)$, since this holds at $k=\ell+1$ for $\ell\ge3$ and doubling dominates the next increment. This contradicts $n/m=k/B$.
+\end{proof}
+\leanref{For $k>\ell\ge3$, the strict upper endpoint $Bn<km$ is
+\texttt{OnePoleData.strict\_degree\_bound} for \textup{(P)} and
+\texttt{TwoPoleData.strict\_bound\_of\_three} for \textup{(L)}.
+The latter includes $\ell=3$ (\texttt{DStrictThree.lean}).}
+
+\begin{proof}[Proof of Proposition~\ref{prop:slope}]
+Lemma~\ref{lem:count} gives $n>m$ and $A/\ell\le\rho$. Lemma~\ref{lem:upper} gives $\rho<k/B$.
+\end{proof}
+\leanref{The two inequalities and distinctness above
+give the slope window for both types when $k>\ell\ge3$. The present Lean reduction
+keeps the diagonal $k=\ell$ separate.}
+
+\section{Equal lengths}\label{sec:equal}
+\markboth{Equal lengths}{}
+Here $k=\ell$ and $1<\rho=n/m<k/(k-1)$. We give the equal-length
+arguments of Liu \cite{eqB,eqC}, with both local errors retained in
+the calculation for triples. All orders $m,n$ refer to a single pole.
+
+\begin{prop}\label{prop:diagonal}
+No marked pair of either type has these orders for $k=\ell\ge3$.
+\end{prop}
+
+We shall construct a nonzero rational function $J$ of the parameter $t$,
+with an associated positive integer $w$. At infinity we require
+$J=O(t^{-w-1})$. At common marks it must be regular. In case
+\textup{(P)} the only possible finite pole is then a lone unmatched mark,
+of order at most $w-1$. In case \textup{(L)} we allow a pole of the same
+bound at zero instead. These properties are incompatible, since multiplying
+by $(t-t_*)^{w-1}$, with $t_*$ the possible finite pole, gives a polynomial
+vanishing at infinity.
+
+\subsection{The cubic construction for \texorpdfstring{$k\ge7$}{lengths at least seven}}
+Put $A=k-1$, $v_i=2i-A$ for $0\le i\le A$, $P(X)=\prod_i(X-v_i)$,
+$U=f'/P(f)$ and $V=g'/P(g)$. Write $(m,n)=s(q,p)$ with $p,q$ coprime.
+Then $p=q+h$, $h\ge1$ and $q>Ah$. For $0\le r\le3$ and $a,b\ge0$ set
+\[
+ T_{rab}=P(f)P(g)f^ag^bU^rV^{3-r},\qquad
+ d_{rab}=(k-3-a-b)q+((2-r)A-1-b)h.
+\]
+At infinity the leading exponent is $-3-sd_{rab}$ and at zero in
+\textup{(L)} it is $-3+sd_{rab}$, with nonzero coefficients. Thus a
+linear combination supported on positive slacks $d_{rab}$ with a unique
+least slack in its support satisfies both pole bounds and is nonzero.
+
+At a common mark of local degrees $u,v$ the order is at least $u+v-3$.
+Only $u=v=1$ can give a pole. Since $1/P'(v_i)$ is a fixed nonzero
+multiple of $w_i=(-1)^i\binom Ai$, cancellation of its residue follows
+from a relation on the columns
+\[
+ C_{rab}(i,j)=v_i^a v_j^b w_i^r w_j^{3-r}.
+\]
+At one unmatched mark the factor $P(f)P(g)$ already gives a zero, so
+the order is at least $-2$. This proves the required properties with
+$w=3$ as soon as we find the indicated column relation.
+
+The reflection parities are $(a+Ar,b+A(3-r))\bmod 2$. In parity $(i,j)$
+the dimension is at most $\lfloor(k+1-i)/2\rfloor\lfloor(k+1-j)/2\rfloor$
+by reflection in the two grid indices. The four bounds sum to $k^2$.
+It suffices to exceed one such bound with distinct slacks in its class.
+Two triples of like parity and equal slack satisfy, with $r\ge r'$,
+\[
+ (a-a'-(r-r')A,\ b-b'+(r-r')A)=2z(p,-q),\qquad z\in\Z.
+\]
+Indeed the entries are even and the vector is perpendicular to $(q,p)$.
+The four triangles $a+b\le k-3,k-3,k-4,k-5$ for $r=0,1,2,3$ respectively
+have positive slack by substitution and $q>Ah$.
+
+\begin{itemize}[leftmargin=1.5em]
+\item If $p\ge2k-2$, the first entry has absolute value at most
+$3A+k-3<2p$. Then $z=0$ and the range of $a$ forces the triples to coincide.
+For $k\ge8$ the count $2k^2-9k+11$ exceeds $k^2$. For $k=7$ there are
+$18$ even-even columns in dimension at most $16$.
+\item Otherwise $h=1$ and $k\le q\le2k-4$. For $k\ge17$, $q\ge k+1$,
+keep the first two triangles and $b\le3$ in the third. A difference of
+at most one in $r$ forces $z=0$ as before. For a difference of two,
+a collision requires $z=-1$, hence $b\ge2(q-A)\ge4$. The count is
+$(k-1)(k-2)+4k-18>k^2$.
+\item For $k\ge17$, $q=k$, keep the first two triangles, adding
+$a+b=k-2$, $b\le k-4$ at $r=0$ (slack $k-3-b$). Keep $b\le1$ at
+$r=2$ and $b\le1$, $a\le k-6$ at $r=3$ within their triangles.
+A difference of two now requires $b\ge2$. For a difference of three the
+first entry is strictly between $-4p$ and zero, so $z=-1$ would give
+$a\ge3A-2p=k-5$. The count is $k^2+2k-18>k^2$.
+\end{itemize}
+For $7\le k\le16$, $k\le q\le2k-4$, $p=q+1$, take $0\le a,b<k$ and
+discard nonpositive slacks. Counting distinct slacks by parity suffices
+in $80$ of the $85$ cases. In the remaining cases, the indicated
+even-even column belongs to the span of columns of that parity with
+strictly larger slack.
+\[
+\begin{array}{c|ccccc}
+(k,q)&(7,7)&(7,8)&(7,9)&(8,8)&(9,9)\\ \hline
+(r,a,b)&(1,2,2)&(1,4,0)&(1,4,0)&(1,3,2)&(0,0,6)
+\end{array}
+\]
+One may verify this table by rational row reduction, adding columns of
+a given slack only after testing membership against all larger slacks.
+\leanref{\texttt{EqBFinDim} checks the counts. The five integer relations
+in \texttt{Cert.EqBFinRel5} are checked on the representative grid and
+extended by reflection. \texttt{EqBCols} assembles the cases.}
+
+\subsection{Three tables for \texorpdfstring{$4\le k\le6$}{lengths four to six}}
+Continue with $U,V,P$ above and set $Z=UV'-U'V$. Use
+\[
+ J=P(f)P(g)\sum C_{cdeab} f^ag^bU^cV^d Z^e,\qquad c+d+3e=w .
+\]
+The coefficients are those of \cite[\S5]{eqB}. Each listed tuple in
+the final column denotes the unique leading term.
+\[
+\begin{array}{c|ccc|c}
+ k&w&\beta&\text{number of terms}&(c,d,e,a,b)\\ \hline
+4&10&2&916&(2,2,2,10,6)\\
+5&6&1&176&(3,3,0,8,6)\\
+6&5&1&143&(1,4,0,0,13)
+\end{array}
+\]
+For each term put $I=A(c+e)-k-a$, $L=A(d+e)-k-b$.
+The table tests are $I+L\ge0$, $AI+kL\ge\beta$, and equality in
+both inequalities precisely for the listed term, with
+$(I,L)=(-\beta,\beta)$. By linear interpolation $Im+Ln$ has the
+unique minimum $\beta(n-m)>0$. At infinity $Z$ has leading term that
+of $A(m-n)UV/t$, since the leading powers of $U,V$ are $-Am-1,-An-1$.
+The resulting exponent for a term of $J$ is $-w-Im-Ln$.
+At zero in \textup{(L)} the order is $Im+Ln-w$. At an unmatched point
+a factor $U$ or $V$ costs at most one pole order and $Z$ costs at most
+three, while the prefactor supplies a zero.
+
+For regularity at a common mark write $\xi,\eta$ for its two levels
+and $r=1/P'(\xi)$, $s'=1/P'(\eta)$. There are local coordinates
+$u,v$ satisfying $\dd f/P(f)=r\,\dd u/u$ and
+$\dd g/P(g)=s'\,\dd v/v$. For example, subtract
+$\dd f/(f-\xi)$ from $\dd f/(rP(f))$, integrate the regular difference
+and multiply $f-\xi$ by the exponential of the primitive.
+Choose a parameter $z$ with $u=z^i$, $v=z^j B(z)$, $B(0)\ne0$.
+Under this change $U,V$ transform with weight one and $Z$ with weight
+three, since the two terms involving the second derivative cancel.
+Writing $T=zB'/B$, $S=zT'-T$ gives orders at least one and two.
+In this parameter $zU=ri$, $zV=s'(j+T)$ and $z^3Z=ris'(T+S)$.
+Thus the following polynomial, evaluated at $x=f-\xi$, $y=g-\eta$,
+is the coefficient of the transformed differential multiplied by $z^w$:
+\[
+ \sum C_{cdeab}P(\xi+x)(\xi+x)^a P(\eta+y)(\eta+y)^b
+ (ri)^{c+e}(s')^{d+e}(j+T)^d(T+S)^e .
+\]
+For each pair of levels the coefficient of $x^l y^h T^b S^a$
+(with $l,h,b,a$ now coefficient indices) vanishes whenever
+$il+jh+b+2a<w$. This finite test expands the two univariate factors
+by convolution and the last two powers by the binomial theorem.
+Only $i,j\ge1$ with $i+j<w$ enter, because $l,h\ge1$.
+It follows that $J$ is regular at every common mark.
+\leanref{The three tables in \texttt{Cert.EqBData4}, \texttt{5} and
+\texttt{6} give both tests in \texttt{EqBLow}. The $64$ subchecks at
+$k=4$ combine into \texttt{EqB.tbl4\_cert}.}
+
+\subsection{Two triples}
+For $k=3$ replace each centred coordinate by half its value, reusing
+$f,g$ for the results. The levels are now $-1,0,1$. Define
+\[
+ L_f=\frac{2f'}{f(f^2-1)},\qquad F_i=\frac{L_f^{(i-1)}}{(i-1)!},
+\]
+and define $G_i$ from $g$ in the same way. For each row $(a,b,j,C)$ of
+the appropriate table of \cite{eqC}, take the term
+\[
+ C f^{s+2a}g^{t_0+2b}(f^2-1)^{A_0}(g^2-1)^{B_0} H_j(F,G).
+\]
+Here $H_j$ is the indexed jet polynomial in that table, of bidegree
+$(u_j,v_j)$ and weight $w$ when $F_i,G_i$ have weight $i$.
+Let $J$ be the sum of the terms. The columns below specify all inputs,
+with $o$ the largest derivative index.
+\[
+\begin{array}{c|cc|cccc|r}
+ \rho&w&o&s&t_0&A_0&B_0&\text{rows}\\ \hline
+ (1,5/4)&19&5&5&3&4&3&4267\\
+ {[5/4,4/3]}&18&4&1&1&4&2&3956\\
+ (4/3,3/2)&17&4&1&1&4&2&2626
+\end{array}
+\]
+
+\paragraph{Common marks.}
+Write $x=t-\tau$ at a common mark of local degrees $l,h$. The partial
+fraction expansion of $L_f$ is the sum of the logarithmic derivatives
+of $f-1,f+1$ minus twice that of $f$. Hence
+\[
+ x^iF_i=r\bigl((-1)^{i-1}l+S_i\bigr),\qquad
+ x^iG_i=r'\bigl((-1)^{i-1}h+T_i\bigr),
+ \qquad \ord_x S_i,\ord_x T_i\ge i,
+\]
+where $r$ is $1$ at either outer level and $-2$ at the centre, and $r'$
+is chosen independently. At the centre remove the common unit
+$(f^2-1)^{A_0}$, leaving the power $X=s+2a$ of $f$.
+At an outer level remove the common unit $f^s$ and expand
+$(1+(f^2-1))^a$, giving $X=A_0+i$ with multiplier $\binom ai$
+for index $i$. The corresponding rule for $g$ gives $Y$.
+Expand $x^wJ$ after removing these units. For fixed $X,Y$ and multisets
+$D,E$ of error indices, the coefficient of the two level powers and
+$\prod_{i\in D}S_i\prod_{j\in E}T_j$ vanishes whenever
+\[
+ lX+hY+\sum_{i\in D}i+\sum_{j\in E}j<w.
+\]
+This is an integer calculation on the displayed substitutions.
+Since $X,Y\ge1$, only $l+h<w$ enters. It proves regularity without
+normalizing either local series. At an unmatched mark the jet factors
+cost at most $w$ pole orders while the prefactor has a zero.
+
+\paragraph{The leading term.}
+Define $I=2u_j-2a-s-2A_0$ and $L=2v_j-2b-t_0-2B_0$.
+The two endpoint comparisons for every row give
+$I+\rho L\ge\rho-1$. If $f\sim\lambda t^m$ at infinity then the
+leading term of $F_i$ is
+$-\lambda^{-2}(-2m)_{\underline i}t^{-2m-i}/(i-1)!$,
+where the subscript denotes a falling factorial. At zero in case
+\textup{(L)} the order of $F_i$ is at least $2m-i$.
+Consequently the exponent at infinity is at most $-w-(n-m)$
+and the order at zero in \textup{(L)} is at least $n-m-w$.
+At an interior slope only $(I,L)=(-1,1)$ can attain the leading
+exponent. To check its coefficient, substitute the leading terms above.
+In the sum for each jet polynomial the products of falling factorials
+may be replaced by the corresponding products of powers. This identity
+is tested by expanding the factorials as polynomials in $m,n$ and
+comparing coefficients. After removing the common factor
+$\lambda\mu^{-1}(-2m)^w/w!$, where $g\sim\mu t^n$, the result for
+the leading class is the polynomial
+\[
+ R(X)=\sum_{\substack{\text{rows}\\(I,L)=(-1,1)}} C(-1)^{u_j+v_j}
+ \sum_{(D,E,z)\in H_j}
+ \frac{z\,w!\, X^{\sum_{i\in E} i}}
+ {\prod_{i\in D\sqcup E}(i-1)!}
+\]
+evaluated at $X=\rho$. A triple $(D,E,z)$ denotes the monomial with
+coefficient $z$ and index multisets $D,E$. On an interval with endpoints
+$a/b<c/d$, expand $(b+dy)^wR((a+cy)/(b+dy))$. The coefficients have
+one strict sign in each of the three tests. The change of variable
+covers the interior for $y>0$. At each closed endpoint of the middle
+range, group the tied rows separately by $(I,L)$. Direct substitution
+gives a nonzero sum for $(-1,1)$ and zero for every other tied class.
+This proves the nonvanishing of $J$ and completes the proof of
+Proposition~\ref{prop:diagonal}.
+
+\leanref{\texttt{TriC4MarksLow}, \texttt{TriC4MarksMiddle} and
+\texttt{TriC4MarksHigh} check the two-sided expansion. For seven blocks
+the low table is partitioned into six disjoint ranges of the error
+index code. \texttt{TriFilter} proves that filtering before summation
+preserves the specified coefficient, and \texttt{TriLowSplit} proves
+coverage. \texttt{TriC6Cert} and \texttt{TriC8Ends} treat the interior
+and the endpoints. \texttt{Triples} handles both pole configurations.}
+
+\appendix
+\setcounter{section}{3}
+\section{Unequal lengths}\label{sec:D}
+\sectionmark{Appendix D \enspace / \enspace Unequal lengths}
+\renewcommand{\thetheorem}{D.\arabic{subsection}.\arabic{theorem}}
+\makeatletter\@addtoreset{theorem}{subsection}\makeatother
+\renewcommand{\theHtheorem}{D.\arabic{subsection}.\arabic{theorem}}
+\noindent We retain Liu's appendix letter and the numbering of \eqref{eq:slope}--\eqref{eq:operators}. Throughout Appendix D, $k>\ell\ge3$, $A=k-1$, $B=\ell-1$, and $\rho=n/m$ satisfies \eqref{eq:slope}. A \emph{candidate} means a pair of type \textup{(P)} or \textup{(L)} from Definition~\ref{def:pair} with these data. No reality assumption is needed. We use the ordinary derivative in $t$ in both cases. Liu's $A=k-1$ and $B=\ell-1$ appear in the Lean files as \texttt{Ag} and \texttt{Bg}; there the letters $A,B$ denote the ranges of the Taylor indices.
+
+\subsection{Interpolation and vanishing}\label{sec:local}
+Set
+\[
+ \begin{array}{lll}
+ P(X)=\prod_{i=0}^A(X-X_i),& C_A=(-2)^A A!,& W_i=(-1)^i\binom Ai,\\
+ Q(Y)=\prod_{j=0}^B(Y-Y_j),& C_B=(-2)^B B!,& Z_j=(-1)^j\binom Bj.
+ \end{array}
+ \qquad U=\dfrac{C_Af'}{P(f)},\quad V=\dfrac{C_Bg'}{Q(g)}.
+\]
+Here $U,V$ denote coefficients of one-forms. For an integer $w\ge1$, the order of a $w$-differential $F(z)(\dd z)^w$ in a local parameter $z$ is the order of $F(z)$. A change of local parameter multiplies the coefficient by a unit. A rational function identically zero has order $+\infty$.
+
+\begin{lemma}[Residues]\label{lem:res}
+For any nonconstant rational functions $f,g$ with the grids above, the forms $U\,\dd t,V\,\dd t$ are regular at points where the respective map is finite and unmarked. At $f=X_i$ of local degree $e$ the first form has a simple pole of residue $eW_i$. At $g=Y_j$ of local degree $d$ the second has residue $dZ_j$ at a simple pole.
+\end{lemma}
+\begin{proof}
+The differences $X_i-X_s=2(i-s)$ give
+$P'(X_i)=2^A(-1)^{A-i}i!(A-i)!$, so $C_A/P'(X_i)=W_i$. Near $X_i$ subtracting $W_i\,\dd X/(X-X_i)$ from $C_A\,\dd X/P(X)$ leaves a regular form. If $f-X_i=z^eu(z)$ with $u(0)\ne0$, the logarithmic derivative is $e\,\dd z/z+\dd u/u$. This proves the first assertion at a mark. Replacing $A,i,f$ by $B,j,g$ gives $C_B/Q'(Y_j)=Z_j$ and the other residue. At a finite unmarked value the relevant denominator is a unit.
+\end{proof}
+
+Take integers $x,y\ge1$, $w=x+y+h$ with $h\ge1$. These letters $x,y$ are exponents. For $R=\sum_{r=0}^w R_r(X,Y)T^r\in\C[X,Y,T]$ put
+\begin{equation}\label{eq:form}
+ \D_R=P(f)^xQ(g)^y\sum_{r=0}^w R_r(f,g)U^rV^{w-r}\dt .
+\end{equation}
+This is the homogeneous interpretation of $V^wR(f,g,U/V)$, so division by $V$ causes no singularities. At each $(X_i,Y_j)$ write
+\[
+ R=\sum_{a,b\ge0}(X-X_i)^a(Y-Y_j)^b R^{ij}_{ab}(T).
+\]
+The interpolation condition, imposed for all $i,j,a,b$ and positive integers $e,d$, is
+\begin{equation}\label{eq:jet}
+ \ord_{T=\tau} R^{ij}_{ab}(T)\ \ge\
+ \big[w-e(x+a)-d(y+b)\big]_+,\qquad
+ \tau=\frac{eW_i}{dZ_j},\qquad [z]_+=\max(z,0).
+\end{equation}
+Only coprime $e,d$ need be tested. Cancelling their gcd fixes $\tau$ and weakly increases the bound. A positive bound requires $a+b<h$ and $e,d<w$, so the test is finite.
+
+\begin{lemma}[Finite points]\label{lem:finite}
+For a candidate, integers $x,y,h\ge1$, $w=x+y+h$, and $\degT R\le w$ satisfying \eqref{eq:jet}, $\D_R$ is regular off the poles of the maps and the unmatched set. In case \textup{(P)} its pole order at an unmatched point is at most $w-1$.
+\end{lemma}
+\begin{proof}
+Take a common mark $t_0$ of degrees $e,d$ and put $z=t-t_0$. By Lemma~\ref{lem:res},
+$U=eW_i/z+O(1)$ and $V=dZ_j/z+O(1)$, so $U/V=\tau+O(z)$. Both $P,Q$ have simple roots. Thus the summand for Taylor indices $a,b$ in \eqref{eq:form} has order at least
+\[
+ e(x+a)+d(y+b)-w+\ord_{\tau}R^{ij}_{ab}\ \ge\ 0.
+\]
+At an unmatched point only one of $U,V$ has a pole, of order one. Every term has at most $w$ pole factors and the prefactor vanishes to order at least one since $x,y\ge1$. At other finite points where both maps are finite, all factors in the homogeneous formula are regular.
+\end{proof}
+
+\subsubsection*{Local orders at the poles}
+For a monomial $M=X^aY^bT^r$, $a,b\ge0$, $0\le r\le w$, define
+\begin{equation}\label{eq:slack}
+ I=(r-x)A-x-a,\qquad J=(w-r-y)B-y-b,\qquad D(M)=I+\rho J .
+\end{equation}
+We call $D(M)$ the slack. In particular $mD(M)=mI+nJ$ is integral.
+
+\begin{lemma}[Leading terms]\label{lem:orders}
+Let $f,g$ be a candidate, $x,y,h\ge1$, $w=x+y+h$ and $M$ as in \eqref{eq:slack}. Write $\D_M=F_M(t)\dt$ and $f\sim\lambda t^m$, $g\sim\mu t^n$ at infinity. For nonzero $\lambda,\mu$ put
+\[
+ K_M(\lambda,\mu)=(C_A m)^r(C_B n)^{w-r}\lambda^{-I}\mu^{-J}.
+\]
+Then $F_M(t)\sim K_M(\lambda,\mu)t^{-w-mD(M)}$ at infinity. In case \textup{(L)}, write $f\sim\lambda_0t^{-m}$, $g\sim\mu_0t^{-n}$ at zero. There
+$F_M(t)\sim(-1)^wK_M(\lambda_0,\mu_0)t^{mD(M)-w}$.
+At each pole of the maps the order of the differential is $mD(M)-w$.
+\end{lemma}
+\begin{proof}
+At infinity $P(f)\sim\lambda^kt^{km}$ and $Q(g)\sim\mu^\ell t^{\ell n}$. Differentiation gives
+\[
+ U\sim C_A m\lambda^{-A}t^{-Am-1},\qquad
+ V\sim C_B n\mu^{-B}t^{-Bn-1}.
+\]
+In $P(f)^x f^aU^r$ the power of $\lambda$ is $kx+a-Ar=-I$ and that of $t$ is $-mI-r$. The second group contributes $\mu^{-J}$ and $t^{-nJ-(w-r)}$. This proves the formula with a nonzero constant. In $z=1/t$ one has $\dd t=-z^{-2}\dd z$, so the order of the form at infinity is $mD(M)-w$; the sign $(-1)^w$ from $(\dd t)^w$ does not affect the order.
+
+At zero the leading terms of $U,V$ are $-C_A m\lambda_0^{-A}t^{Am-1}$ and $-C_B n\mu_0^{-B}t^{Bn-1}$. The prefactors have orders $-kmx,-\ell ny$ and $f^ag^b$ has order $-ma-nb$. Adding gives $mI+nJ-w$ and the $w$ derivative factors contribute $(-1)^w$.
+\end{proof}
+
+\begin{prop}[Global vanishing and the first coefficient]\label{prop:vanish}
+Suppose a candidate exists. Let $x,y,h\ge1$, $w=x+y+h$, and let $R=\sum_M c_M M\ne0$ have $\degT R\le w$, satisfy \eqref{eq:jet}, and have $D(M)>0$ for every term in its support. Then $\D_R=0$. If $D_*=\min_{c_M\ne0}D(M)$ and $\mathcal S=\{M:c_M\ne0,\ D(M)=D_*\}$, then
+\[
+ \sum_{M\in\mathcal S} c_M K_M(\lambda,\mu)=0 .
+\]
+In particular, the existence of such an $R$ with $|\mathcal S|=1$ excludes a candidate.
+\end{prop}
+\begin{proof}
+Write $\D_R=F(t)\dt$. Lemma~\ref{lem:orders} gives $F=O(t^{-w-1})$ at infinity by integrality of $mD$. In \textup{(P)}, take $t_0$ to be the unmatched point, or any finite point if none exists. By Lemma~\ref{lem:finite}, $(t-t_0)^{w-1}F$ has no finite pole, hence is a polynomial. It tends to zero and must vanish. In \textup{(L)}, $t^w F$ is regular on $\C^\times$ by Lemma~\ref{lem:finite}, the unmatched set being empty since $E_f=E_g$, is $O(t)$ at zero and tends to zero at infinity. It too vanishes. In either case the coefficient of $t^{-w-mD_*}$ is the displayed sum by Lemma~\ref{lem:orders}. A single summand is nonzero, since $c_M\ne0$ and $K_M(\lambda,\mu)\ne0$.
+\end{proof}
+\leanref{Theorems \texttt{least\_slack\_relation}
+and \texttt{least\_slack\_relation\_two} in \texttt{DGroup} and \texttt{DTwoPoleGroup}
+give the vanishing of the highest relevant coefficient. The versions
+\texttt{no\_unique\_least\_slack} and \texttt{no\_unique\_least\_slack\_two}
+exclude a unique leading term. The equivalence between maximal exponent
+and least slack is the constant-sum identity for exponent and slack.}
+
+\subsubsection*{The parity blocks of the interpolation matrix}
+Say a monomial $X^aY^bT^r$ has parity $(u,v)\in\{0,1\}^2$ when
+\[
+ a+Ar\equiv u,\qquad b+B(w-r)\equiv v\pmod 2.
+\]
+Write $H_N(z)=\lfloor(N+1-(z\bmod 2))/2\rfloor$, with residues in $\{0,1\}$. Define
+\[
+ N_{\nu\eta}=\min\left\{w+1,\
+ \sum_{\substack{e,d\ge1\\\gcd(e,d)=1}}
+ [w-e(x+\nu)-d(y+\eta)]_+\right\}.
+\]
+\begin{lemma}[Equation count]\label{lem:rows}
+Fix the two grids, $x,y,h\ge1$, $w=x+y+h$, a parity $(u,v)$ and a finite set of terms of that parity with $0\le r\le w$. Over $\C$, condition \eqref{eq:jet} on their span is equivalent to at most
+\begin{equation}\label{eq:count}
+ E_{uv}=\sum_{\nu,\eta\ge0}H_k(u+\nu)H_\ell(v+\eta)N_{\nu\eta}
+\end{equation}
+homogeneous linear equations with integer coefficients. For $w=3$, $x=y=1$, these are the $H_k(u)H_\ell(v)$ evaluation rows on the grid representatives described below.
+\end{lemma}
+\begin{proof}
+For fixed Taylor indices $\nu,\eta$ and grid indices $i,j$, the numbers $\tau=eW_i/(dZ_j)$ from distinct reduced fractions are distinct and nonzero. For a required order of vanishing $L>0$, impose $\tau^s(R^{ij}_{\nu\eta})^{(s)}(\tau)/s!=0$ for $0\le s<L$. Multiplication by $(dZ_j)^w$ makes the column entry for $(a,b,r)$ equal to
+\begin{equation}\label{eq:row}
+ \binom a\nu X_i^{a-\nu}\binom b\eta Y_j^{b-\eta}
+ W_i^r Z_j^{w-r}\binom rs e^r d^{w-r}.
+\end{equation}
+A negative exponent caused by an excessive Taylor index means the entire term is zero. Use $0^0=1$. When total multiplicity is at least $w+1$, the polynomial of degree at most $w$ must vanish identically by divisibility by the product of the prescribed powers of distinct linear factors. Equating its coefficients to zero replaces $\binom rs e^r d^{w-r}$ in \eqref{eq:row} by $\mathbf1_{r=s}$ for $0\le s\le w$ after scaling each row by $W_i^sZ_j^{w-s}$.
+
+Under $i\mapsto A-i$ we have $X_i\mapsto-X_i$ and $W_i\mapsto(-1)^A W_i$. Either row type acquires the same sign $(-1)^{u+\nu}$ in every column. The second reflection gives $(-1)^{v+\eta}$. Keep one point of each reflected pair on each axis, for instance the negative one. A fixed centre is kept only for sign $+1$, since for sign $-1$ its row is zero. This leaves precisely $H_k(u+\nu)H_\ell(v+\eta)$ representatives and proves \eqref{eq:count}. In the cubic case only $\nu=\eta=0$, $e=d=1$, $s=0$ occurs.
+\end{proof}
+\leangap{\texttt{DPeilin.rowsOK\_all} takes as a hypothesis the disjunction ``derivative rows or identity rows''. Here the identity rows are derived when the total multiplicity reaches $w+1$.}
+
+\subsection{Translations and separation of tied terms}\label{sec:shift}
+For $x,y,h\ge1$, $w=x+y+h$, put $c=w+h-1$. Define the linear operators
+\begin{equation}\label{eq:operators}
+\begin{aligned}
+ \Delta_X R
+ &= (X-A)^h(X+A+2)^w
+ R\left(X+2,Y,T\frac{X-A}{X+A+2}\right)-X^{w+h}R,\\
+ \Delta_Y R
+ &= (Y-B)^{w+h}
+ R\left(X,Y+2,T\frac{Y+B+2}{Y-B}\right)-Y^{w+h}R .
+\end{aligned}
+\end{equation}
+\begin{lemma}[Preservation of interpolation]\label{lem:preserve}
+For the grids above and integers $x,y,h\ge1$, $w=x+y+h$, the operators \eqref{eq:operators} commute on polynomials of $T$-degree at most $w$, preserve that degree bound, and each sends every solution of \eqref{eq:jet} to a solution of \eqref{eq:jet}.
+\end{lemma}
+\begin{proof}
+On $X^aY^bT^r$, the translated parts in the two variables replace $X^a$ and $Y^b$, respectively, by
+\[
+ (X-A)^{h+r}(X+A+2)^{w-r}(X+2)^a,\qquad
+ (Y-B)^{w+h-r}(Y+B+2)^r(Y+2)^b .
+\]
+All exponents are nonnegative. Each operator fixes the index $r$ and acts on a separate variable in that coefficient, proving commutativity.
+
+Fix $i,j,e,d$ as in \eqref{eq:jet}. Assign weights $e,d,1$ to
+$\xi=X-X_i,\ \eta=Y-Y_j,\ \zeta=T-\tau$. The weighted order of a series is the least weight of a nonzero monomial, with order $+\infty$ for zero. Expanding in these variables shows that \eqref{eq:jet} for this test is exactly weighted order at least $L=w-ex-dy$. Multiplication by a regular series cannot decrease order. Substituting series of orders at least $e,d,1$ for the three deviations preserves the lower bound, by expanding each monomial separately. In particular both subtracted terms in \eqref{eq:operators} meet the bound.
+
+For $i<A$, let $\phi(X)=(X-A)/(X+A+2)$. Then
+\[
+ X_i+2=X_{i+1},\qquad
+ \phi(X_i)=-\frac{A-i}{i+1}=\frac{W_{i+1}}{W_i}.
+\]
+The new deviations from the test at $(i+1,j)$ are $\xi,\eta$ and
+$\phi(X)\zeta+\tau(\phi(X)-\phi(X_i))$. The last has weight at least one, since $\phi$ is regular at $X_i$ and its difference is divisible by $\xi$. The prefactor preserves the bound. At $i=A$ the translated polynomial is divisible by $(X-A)^h$, and
+$eh-L=(e-1)(w-y)+(d-1)y\ge0$.
+
+For $j<B$, set $\psi(Y)=(Y+B+2)/(Y-B)$. We have
+$Y_j+2=Y_{j+1}$ and $\psi(Y_j)=-(j+1)/(B-j)=Z_j/Z_{j+1}$. Now the last deviation from the test at $(i,j+1)$ is $\psi(Y)\zeta+\tau(\psi(Y)-\psi(Y_j))$ of weight at least one, with the first two again $\xi,\eta$. At $j=B$ the cleared factor $(Y-B)^{w+h-r}$ has exponent at least $h$, and $dh-L=(d-1)(w-x)+(e-1)x\ge0$. Thus all tests hold, including at the endpoints.
+\end{proof}
+\leangap{Lean's \S2 files (\texttt{DShift}, \texttt{DOpX}, \texttt{DPresX}, \texttt{DPresY}, \texttt{DTop}, \texttt{DCons1}, \texttt{DCons2}) use the step-one grid $0,1,\ldots$ in place of $X_i=2i-A$. The operators there read $(X-A)^h(X+1)^wR(X+1,Y,T(X-A)/(X+1))$, and the new exponents are $\alpha+(w-hA)$ and $\beta-(w+h)B$, not $L_X,L_Y$. Only the exponents $\alpha,\beta$ and their distinctness carry over, and these are all that Corollaries~\ref{cor:one} and~\ref{cor:two} use. The two grids are now connected: on Liu's grid, centred at $0$, the re-expansion is the identity (\texttt{shift\_zero\_eq}), and the certificate rows are condition \eqref{eq:jet} itself (\texttt{Cond3G\_pg\_of\_rows}, \texttt{DCond3G.lean}).}
+
+\begin{lemma}[Maximal shifts]\label{lem:top}
+Let $x,y,h\ge1$, $w=x+y+h$, $c=w+h-1$, and let $M=X^aY^bT^r$ have $a,b\ge0$ and $0\le r\le w$. Set
+\[
+ \alpha=a-kr,\quad \beta=b+\ell r,\qquad
+ L_X(z)=2z+w(A+2)-hA,\qquad L_Y(z)=2z-(w+h)B .
+\]
+For $i,j\ge0$, every term of $\Delta_X^i\Delta_Y^j M$ has the same $r$ and exponents at most $a+ci,b+cj$. The coefficient at these simultaneous bounds equals
+\[
+ P_i(\alpha)Q_j(\beta),\quad
+ P_i(z)=\prod_{\nu=0}^{i-1}L_X(z+c\nu),\qquad
+ Q_j(z)=\prod_{\nu=0}^{j-1}L_Y(z+c\nu),
+\]
+where an empty product is one.
+\end{lemma}
+\begin{proof}
+The highest powers in the two translated factors of Lemma~\ref{lem:preserve} cancel against the subtracted monomials. The next coefficients are
+\begin{align*}
+ 2a-(h+r)A+(w-r)(A+2)&=L_X(\alpha),\\
+ 2b-(w+h-r)B+r(B+2)&=L_Y(\beta).
+\end{align*}
+Thus the gain in one step is at most $c$. To attain the simultaneous bounds every step must gain $c$ in its own variable. Each such step increases the corresponding argument by $c$, giving the products by induction. If a factor vanishes the coefficient at the bound is zero.
+\end{proof}
+
+\begin{prop}[Moment identities]\label{prop:moments}
+Suppose a candidate exists. Let $x,y,h\ge1$, $w=x+y+h$, $c=w+h-1$, and let $0\ne R=\sum c_M M$ of $T$-degree at most $w$ satisfy \eqref{eq:jet} with least slack $D_*>0$. On its least-slack set $\mathcal S$ put $\gamma_M=c_MK_M(\lambda,\mu)$ as in Lemma~\ref{lem:orders}. Then
+\[
+ \sum_{M\in\mathcal S}\gamma_M\alpha_M^i\beta_M^j=0
+ \qquad(i,j\ge0,\quad c(i+\rho j)<D_*).
+\]
+\end{prop}
+\begin{proof}
+Apply $\Delta_X^i\Delta_Y^j$ to $R$. By Lemmas~\ref{lem:preserve} and~\ref{lem:top} the result satisfies \eqref{eq:jet}, and since $D$ is decreasing in $a$ and in $b$ by \eqref{eq:slack}, every slack is at least $\delta=D_*-c(i+\rho j)>0$. Its differential vanishes by Proposition~\ref{prop:vanish}, also trivially if the polynomial itself is zero. Extract the coefficient of $t^{-w-m\delta}$ in the coefficient function of the differential. A term of the result produced by a monomial $M'$ of the support, with exponents $a'',b''$, has slack $D(M')-(a''-a')-\rho(b''-b')$ by \eqref{eq:slack}. Equality with $\delta$ and the bounds $a''-a'\le ci$, $b''-b'\le cj$ of Lemma~\ref{lem:top} force $D(M')\le D_*$, hence $D(M')=D_*$ and both bounds attained, since $\rho>0$. Only terms from $\mathcal S$ at both exponent bounds therefore contribute. The contributing monomials keep $r$, so by \eqref{eq:slack} their $I,J$ drop by $ci,cj$ and the constants $K_M$ of Lemma~\ref{lem:orders} acquire the common factor $\lambda^{ci}\mu^{cj}$. Dividing it out gives
+\[
+ \sum_{M\in\mathcal S}\gamma_M P_i(\alpha_M)Q_j(\beta_M)=0 .
+\]
+This holds even if no term attains the bounds. The product $P_i(z)Q_j(z')$ has leading term $2^{i+j}z^i(z')^j$. All remaining exponent pairs are coordinatewise smaller in at least one index and no larger in the other. They still satisfy the strict inequality, so induction on $i+j$ proves the assertion.
+\end{proof}
+
+\begin{cor}[First consequence of \eqref{eq:operators}]\label{cor:one}
+Let $x,y,h\ge1$, $w=x+y+h$, $c=w+h-1$, and let $R\ne0$ of $T$-degree at most $w$ satisfy \eqref{eq:jet}. If its least-slack set has $s$ terms with pairwise distinct $\alpha$ and $D_*>c(s-1)$ (so $D_*>0$, since $c\ge3$), there is no candidate.
+\end{cor}
+\begin{proof}
+A candidate would give the moments of Proposition~\ref{prop:moments} for $j=0$ and $0\le i<s$. The resulting square Vandermonde matrix has determinant $\prod_{a<b}(\alpha_b-\alpha_a)\ne0$ after enumerating the terms. It forces every $\gamma_M$ to vanish, contradicting $c_M\ne0$ and $K_M(\lambda,\mu)\ne0$.
+\end{proof}
+\leangap{\texttt{DCons1.consequence\_one} does not assume $D_*>c(s-1)$. It assumes instead, at every stage $i<s$, that the top level set is the $i$-fold shift of the group (\texttt{hfil}), maximality in each column (\texttt{hmaxcol}, \texttt{hAcol}), and a witness of positive slack (\texttt{hwit}, \texttt{hmaxE}). These are supplied in \S3.1 for the cases treated there. The statement above, with the single hypothesis $D_*>c(s-1)$, is not formalized.}
+
+\begin{cor}[Second consequence of \eqref{eq:operators}]\label{cor:two}
+Let $x,y,h\ge1$, $w=x+y+h$, $c=w+h-1$, and let $R\ne0$ of $T$-degree at most $w$ satisfy \eqref{eq:jet}. Suppose $\rho>1$. Let $r_0$ be the largest $T$-exponent among the least-slack terms and let $s$ be the number at $r_0$. If $D_*>c(\rho r_0+s-1)$ (so $D_*>0$, since $c\ge3$), there is no candidate.
+\end{cor}
+\begin{proof}
+On $\mathcal S$, substitution in \eqref{eq:slack} yields
+\[
+ \alpha+\rho\beta=C+(\rho-1)r,\qquad
+ C=-kx+\rho((w-y)B-y)-D_* .
+\]
+The polynomial $L(z)=\prod_{a=0}^{r_0-1}(z-C-(\rho-1)a)$ kills every lower row in this linear form and equals $(\rho-1)^{r_0}r_0!\ne0$ on the last row. For $0\le t<s$, every monomial $\alpha^i\beta^j$ in $\alpha^t L(\alpha+\rho\beta)$ has $i+\rho j\le t+\rho r_0$. By Proposition~\ref{prop:moments} its weighted sum is zero if a candidate exists. Dividing by the common nonzero value leaves the first $s$ moments on the last row. There, equality of $\alpha$ fixes $a$ and equality of slack then fixes $b$. The Vandermonde argument therefore gives a contradiction.
+\end{proof}
+\leangap{\texttt{DCons2.consequence\_two} assumes that $\alpha$ is injective on the last row (\texttt{hinj}), which the proof above derives, and it concludes only that the weighted first moments vanish there ($d\,t=0$). The final step, $\gamma_M=c_MK_M\ne0$ giving a contradiction, is not in \texttt{DCons2}. The moment range used in Lean is contained in the one used here when $\rho\ge1$.}
+
+\begin{lemma}[Spacing within a tie]\label{lem:spacing}
+Write $\rho=p/q>1$ in lowest terms. For two terms of equal slack in \eqref{eq:slack}, equality of $\alpha$ implies $p\mid(r-r')$. Thus in a set of equal slack with $0\le a<kp$ all $\alpha$ are distinct. In one parity and at fixed $r$, the $a$-exponents of distinct tied terms differ by a nonzero multiple of $2p$.
+\end{lemma}
+\begin{proof}
+If $\alpha=\alpha'$, the linear identity in Corollary~\ref{cor:two} gives $p(\beta-\beta')=(p-q)(r-r')$. Since $\gcd(p,p-q)=1$, the divisibility follows. Also $a-a'=k(r-r')$, so the stated range forces $r=r'$ and then both exponents coincide. At fixed $r$ a tie gives $q(a-a')=-p(b-b')$. Both differences are even in one parity. Divide by two and use coprimality again.
+\end{proof}
+
+\subsection{Bounds on the two lengths}
+\subsubsection{Large shorter length}\label{sec:largeell}
+For $w=3$ and $x=y=1$, set $D_r=(r-1)A+(2-r)B\rho-1-\rho$.
+For each $0\le r\le3$ use the nonnegative integral points satisfying
+\begin{equation}\label{eq:tri8}
+ (1+3/(2p))a+\rho b < D_r-3r\rho.
+\end{equation}
+Suppose a nonzero relation in one parity satisfies \eqref{eq:jet}. In its
+least-slack group take the largest row $r_0$ and let $s$ be the number
+of terms there. Lemma~\ref{lem:spacing} gives $\max a\ge2p(s-1)$ on that row.
+Using \eqref{eq:tri8} at this particular term yields
+$D_*>3\rho r_0+3(s-1)$. Corollary~\ref{cor:two} excludes the candidate.
+
+It suffices, by Lemma~\ref{lem:rows}, to count more than $k\ell$ points in
+all four rows together, since $\sum_{u,v}H_k(u)H_\ell(v)=k\ell$.
+Put $t_r=D_r-3r\rho$ and $d=1+3/(2p)$. Unit squares based at the
+accepted points cover the open triangle in the nonnegative quadrant by
+rounding down both coordinates. If $t_r>0$ the covering has strictly greater
+area, since the last square along the horizontal axis extends past the
+sloping edge on a set of positive area. The mean of the $t_r$ is
+$(k-3+(\ell-12)\rho)/2$. For $\ell>12+3/\rho$, convexity and
+$(a+b)^2\ge4ab$ give
+\[
+ \sum_{r=0}^3\frac{[t_r]_+^2}{2\rho d}
+ \ \ge\ \frac{(k+(\ell-12-3/\rho)\rho)^2}{2\rho d}
+ \ \ge\ \frac{2k(\ell-12-3/\rho)}{d}.
+\]
+The right side is at least $k\ell$ precisely when
+\begin{equation}\label{eq:nine}
+ (2p-3)\ell\ge48p+12q .
+\end{equation}
+This implies the positivity condition just used, and at least one triangle
+has positive area. Thus equality in \eqref{eq:nine} also gives exclusion.
+At $\ell\ge108$ the smallest numerator $p=2$ forces $q=1$ and suffices.
+For $p\ge3$ use $48p+12q<60p\le108(2p-3)$.
+
+\subsubsection{Large first length}\label{sec:largek}
+Take $y=1$, $v=0$ and $\theta=A/\rho$. At $k\ge K$,
+$B(K-1)/K<\theta\le\ell$. A list specifies $w$ and the numbers $d_r$
+of layers on each row $0\le r\le w$. In row $r$ take
+$b=(B(w-r)\bmod 2)+2j$ for $0\le j<d_r$. Set $x=w-2$, except at
+$\ell=3$ where $w=5,x=2$. Write $c=2w-x-2$,
+$M=\sum d_r$ and $E=\sum_{\nu,\eta}H_\ell(\eta)N_{\nu\eta}$.
+Number the layers in any fixed order starting with $i=0$. With
+$Z_i=(r-x)\theta+(w-r-1)B-1-b$ take $0\le a<\rho Z_i-x-ci$.
+Thus every selected term has $D>ci$. A tie contains at most one term
+from each layer, so $s$ tied terms give $D_*>c(s-1)$ when they form the
+least-slack group. At $a=b=0$ the slack is affine in $r$. The value at
+$r=0$ is less than $(w-1-x)k$ by $B\rho<k$ and that at $r=w$ is at most
+$(w-x-1)A-x$ by $\ell\rho\ge A$. Thus $a<2k\le kp$. Apply
+Lemma~\ref{lem:spacing} and Corollary~\ref{cor:one}.
+
+The sum of the two equation bounds for $u=0,1$ is $kE$.
+The number of integers $0\le a<t$ is at least $t$ even when $t<0$.
+Consequently it suffices to have
+\begin{equation}\label{eq:ten}
+ (K-1)(\textstyle\sum_i Z_i-E\theta)>
+ \theta\big(E+Mx+cM(M-1)/2\big).
+\end{equation}
+Indeed the parenthesis on the left is then positive. Replace $K$ by $k$
+and divide by $\theta$ to get $\sum_i(\rho Z_i-x-ci)>kE$.
+
+Here $w\mid d_0\cdots d_w$ encodes one list, one digit per row.
+\begingroup\footnotesize
+\[
+\begin{array}{rrl}\ell&K&\text{lists}\\ \hline
+
+3 & 197 & 5\,|\, 222222\quad 5\,|\, 112222\quad 5\,|\, 112223 \\
+4 & 128 & 4\,|\, 11111\quad 4\,|\, 11112\quad 4\,|\, 10112 \\
+5 & 89 & 5\,|\, 111111\quad 4\,|\, 11122\quad 3\,|\, 1122 \\
+6 & 84 & 4\,|\, 21212\quad 4\,|\, 11212\quad 3\,|\, 1222 \\
+7 & 80 & 3\,|\, 2222\quad 3\,|\, 2223 \\
+8 & 85 & 4\,|\, 21212\quad 3\,|\, 2223 \\
+9 & 87 & 4\,|\, 22222\quad 3\,|\, 2233 \\
+10 & 92 & 3\,|\, 2323\quad 3\,|\, 2333 \\
+11 & 97 & 3\,|\, 3333\quad 3\,|\, 3334 \\
+12 & 102 & 3\,|\, 3333\quad 3\,|\, 3334\quad 3\,|\, 2334 \\
+13 & 108 & 3\,|\, 4444\quad 3\,|\, 3344 \\
+14 & 113 & 3\,|\, 3434\quad 3\,|\, 3444\quad 3\,|\, 3445 \\
+15 & 119 & 3\,|\, 4444\quad 3\,|\, 3445 \\
+16 & 124 & 3\,|\, 4545\quad 3\,|\, 3445 \\
+\end{array}\qquad\begin{array}{rrl}\ell&K&\text{lists}\\ \hline
+17 & 131 & 3\,|\, 5555\quad 3\,|\, 4455 \\
+18 & 136 & 3\,|\, 4545\quad 3\,|\, 4556 \\
+19 & 142 & 3\,|\, 5555\quad 3\,|\, 4556 \\
+20 & 148 & 3\,|\, 5656\quad 3\,|\, 4556 \\
+21 & 154 & 3\,|\, 6666\quad 3\,|\, 5566 \\
+22 & 160 & 3\,|\, 5656\quad 3\,|\, 5667 \\
+23 & 166 & 3\,|\, 6666\quad 3\,|\, 5667 \\
+24 & 171 & 3\,|\, 6767\quad 3\,|\, 5667 \\
+25 & 178 & 3\,|\, 7777\quad 3\,|\, 6677 \\
+26 & 183 & 3\,|\, 6767\quad 3\,|\, 6778 \\
+27 & 189 & 3\,|\, 7777\quad 3\,|\, 6778 \\
+28 & 195 & 3\,|\, 7878\quad 3\,|\, 6778 \\
+29 & 201 & 3\,|\, 8888\quad 3\,|\, 7788 \\
+30 & 207 & 3\,|\, 7878\quad 3\,|\, 7889 \\
+
+\end{array}
+\]
+\endgroup
+For reproducibility, subtract the right side of \eqref{eq:ten} from the
+left for each list. This gives an affine function of $\theta$. At the
+left endpoint choose the first list, move to its first zero on the right,
+and use the next list at that zero. A function positive there with
+nonnegative slope finishes the check immediately. Otherwise the final
+zero must exceed $\ell$. All comparisons use rational numbers, with
+strict positivity at each restart. The table gives sufficient thresholds.
+For consistency with the finite data we retain $234$ for $\ell=10,\ldots,30$
+in the initial partition below, even where this table permits a smaller number.
+The Lean proof uses the order by row and then by $b$ in each list.
+It compares the sum of the charged lengths with the equation count directly.
+At a fixed exponent, indexing by the layer is injective since $m>0$.
+As in the shorter count in D.4.2, the maximal exponent is preserved under
+translation. Thus only the selected layers must satisfy the charge bound.
+
+\subsection{The finite range for first derivatives}
+\paragraph{The seam at $k=234$.} Liu's condition (9) in \S\ref{sec:largeell} is a condition on the slope, $(2p-3)\ell\ge48p+12q$. After it, Liu gives the sufficient pair-level form $2(\ell-24)(k-1)q\ge\ell(12q+3\ell)$, obtained from $\ell p\ge Aq$. We use this pair-level form at $q=1$, namely $2(\ell-24)(k-1)\ge3\ell^2+12\ell$, and call it the pair-level cut. It holds exactly when $k\ge K_9(\ell)$, where
+\[
+ K_9(\ell)=1+\Big\lceil\frac{3\ell^2+12\ell}{2(\ell-24)}\Big\rceil\qquad(\ell\ge25);
+\]
+for $\ell\le24$ the left side is at most $0$ and the cut never holds. (This closed form agrees with the inequality at every point of $25\le\ell\le199$, $k\le4000$.) For $\ell=28,\dots,35$ it gives $337,289,256,234,217,205,195,188$. At $\ell=31$ the bound is tight: $3255/14=232.5$, so $K_9(31)=234$; at $k=234$ the margin is $3262-3255=7$, and at $k=233$ the cut fails by $7$. The finite range below runs up to $k=233$, so the two ranges meet with nothing missing.
+
+This seam does not come from the pair-level cut alone. One has $K_9(\ell)\le234$ exactly for $31\le\ell\le120$, since the roots of $3\ell^2-454\ell+11184$ are about $30.97$ and $120.36$, and $K_9(121)=235$. The argument therefore also uses the global bound $\ell\le107$, which comes from the slope-level condition (9) itself: as Liu states, (9) holds for every slope once $\ell\ge108$. If a version of the argument ever needed the pair-level cut for $\ell\ge121$, it would no longer reach $k=234$ and that strip would need another cover. The two conditions are not equivalent: for $k=109$, $\ell=108$ and $\rho=109/108$, condition (9) holds, $(2p-3)\ell=23220\ge6528$, while the pair-level cut fails, $18144<36288$. In short, the pair-level cut covers $k\ge234$ for $31\le\ell\le107$, and $\ell\ge108$ is excluded by (9) at the level of slopes.
+
+\subsubsection{Intervals and individual slopes}
+\label{sec:intervals}
+For $410$ length pairs, the finite range is handled by data files of Liu: $1{,}624$ rank records, each excluding an interval by a rank certificate, and $144$ identities for small lengths, each excluding one slope or an interval by an explicit invariant differential. An interval may be closed or open at its left end; the right end is never included. For each of the $410$ pairs, these records cover the whole admissible slope range $A/\ell\le\rho<k/B$, $\rho>1$, with no point missing. The left endpoints matter: $(k,\ell,p,q)=(4,3,3,2)$ is covered only by the closed left end of an identity on $[3/2,5/3)$, and $(6,4,5,4)$ only by a singleton identity at $5/4$, not by the open rank interval that starts there.
+\paragraph{Rank records.}
+Read a row of \srcfile{rank-intervals.json}{\texttt{rank-intervals.json}}
+in the following order.\[ (k,\ell,L_n,L_d,\mathrm{op},H_n,H_d,w,x,y,u,v,I,J,r,a,b).\]
+It specifies an interval with endpoints $L=L_n/L_d<H=H_n/H_d$.
+The right endpoint is excluded and the left endpoint is included exactly
+when $\mathrm{op}=0$. Check that the distinguished term $X^aY^bT^r$ has
+the stated parity and exponents $I,J$ in \eqref{eq:slack}.
+The following test for strict positivity of an affine function on this
+interval is exact. Its two endpoint values must be nonnegative with
+positive sum, and the value at $L$ must be positive if $L$ is included.
+Indeed an interior value is a convex combination with both coefficients
+positive. Apply this first to $I+\rho J$ and next to the difference of
+each other slack and this one.
+
+Use only columns of the same parity passing the difference test. For a row
+$d$ write $C=(d-x)A-x-I$ and $E=(w-d-y)B-y-J$. A column $X^gY^hT^d$
+can pass only if $h\le C/L+E$ and
+$g\le\min(C+(E-h)L,C+(E-h)H)$. This is a finite search. Form the
+integer matrix of Lemma~\ref{lem:rows} on these columns with the same
+row scalings as for the distinguished column. For each of the $1{,}624$
+records, \srcfile{verify_ranks.py}{\texttt{verify\_ranks.py}} checks full
+row rank modulo $100003$. A nonvanishing maximal minor remains nonzero
+over $\mathbb Q$. Hence the distinguished column is in their span over
+$\mathbb Q$. Give it coefficient $1$ and subtract the corresponding
+combination. The resulting nonzero relation has the prescribed term
+as its unique term of least slack throughout the interval.
+Proposition~\ref{prop:vanish} applies to either pole configuration.
+
+\paragraph{Assembly.}
+The other links come from D.5. Start at the lower endpoint with a flag
+recording whether equality is still allowed. An interval must start at
+the current endpoint with the matching flag. It advances to its right
+endpoint with equality allowed. A singleton consumes an allowed point
+and changes its flag to strict. Thus induction on the list gives the
+whole desired range once the final endpoint is $k/B$ with equality
+still allowed in the unprocessed remainder. The Lean files
+\texttt{DChainData}, \texttt{DUnSealPairs} and \texttt{DTwoLinks}
+implement this assembly. The per-record hypotheses for both pole types
+are discharged by \texttt{linksClosed} in \texttt{DLinksClosed}.
+
+\subsubsection{The remaining pairs of lengths}\label{sec:remaining}
+Here $(w,x,y)$ is $(3,1,1)$ or $(4,2,1)$, so $h=1$ and $c=w$. The length pairs that remain are those with $3\le\ell\le107$ and $\ell<k\le233$ that are not removed by the pair-level cut, by the thresholds of \S\ref{sec:largek} for $3\le\ell\le9$, or by the interval data of \S\ref{sec:intervals}; there are $13{,}259$ of them. Write $\rho=p/q$ in lowest terms.
+
+\begin{lemma}[Ties within a parity]\label{lem:tiebin}
+Two terms of one parity with equal slack satisfy $2q\mid J-J'$.
+\end{lemma}
+\begin{proof}
+Equal slack gives $q(I-I')=-p(J-J')$, and both differences are even in one parity. As $\gcd(p,q)=1$, $q\mid J-J'$. If $q$ is odd, this together with $2\mid J-J'$ gives the claim. If $q$ is even, then $p$ is odd; writing $J-J'=qt$ gives $I-I'=-pt$, which is even, so $t$ is even.
+\end{proof}
+
+\paragraph{Large denominators, $q\ge2B$.} Take $(w,x,y)=(3,1,1)$ and, in one parity, all terms with $0\le b<B$ whose slack is positive at both ends $\rho=A/\ell$ and $\rho=k/B$ of \eqref{eq:slope}. The slack is affine in $\rho$, so it is positive on the whole interval. Here $J=(2-r)B-1-b$ takes values in $[-2B,2B-1]$, an interval of length $4B-1<2q$. By Lemma~\ref{lem:tiebin} a tie forces $J=J'$. Since $0\le b<B$, the value of $J$ determines $r$ and $b$, and then equal slack gives $a=a'$. So no two of these terms are tied. This set of terms depends on $(k,\ell)$ only. If in some parity it has more terms than $E_{uv}$ in \eqref{eq:count}, a nonzero relation among them satisfies \eqref{eq:jet} and has a unique least-slack term, and Proposition~\ref{prop:vanish} excludes every slope with $q\ge2B$ for that pair. This happens for all $13{,}259$ pairs.
+
+\paragraph{Small denominators, $1\le q<2B$.} Here the slopes are enumerated: coprime $p>q$ with $Aq\le\ell p$ and $Bp<kq$, leaving out those that satisfy (9). For a fixed slope and fixed $(w,x,y)$, take the layers $(r,b)$ of one parity with $D(X^0Y^bT^r)>0$, and group them by $J\bmod 2q$. Within a group, number the layers $j=0,1,2,\dots$ in order of decreasing slack at $a=0$, breaking ties arbitrarily. From the layer with number $j$ keep the terms with $a\ge0$ and $D(X^aY^bT^r)>cj$.
+
+All kept terms have $a<k$. Indeed $D$ decreases in $a$ and $b$, so a kept term has $a<D(X^0Y^0T^r)$. With $h=1$ one has $w-y=x+1$ and $w-x=2$, so $D(X^0Y^0T^0)=-xk+\rho((x+1)B-1)<k$ by $\rho B<k$, and $D(X^0Y^0T^w)=2A-x-\rho\ell\le A-x$ by $A\le\rho\ell$. As $D$ is affine in $r$, $D(X^0Y^0T^r)<k$ for $0\le r\le w$.
+
+Suppose that in some parity the kept terms outnumber $E_{uv}$, and take a nonzero relation among them; it satisfies \eqref{eq:jet}. Let $\mathcal S$ be its least-slack set, with $s$ terms. By Lemma~\ref{lem:tiebin} they lie in one group. A layer contributes at most one term of a given slack, since slack is strictly decreasing in $a$, so the terms of $\mathcal S$ lie in $s$ distinct layers of that group. One of them has number at least $s-1$, so $D_*>c(s-1)$. Since $0\le a<k\le kp$, Lemma~\ref{lem:spacing} makes the $\alpha$ of $\mathcal S$ pairwise distinct, and Corollary~\ref{cor:one} excludes the slope. All kept terms have positive slack, as Proposition~\ref{prop:vanish} requires.
+
+\paragraph{Scope of the counts.} The counts below are checked slope by slope, on the slopes that reach this point after the earlier exclusions. A bound such as ``every slope with $q\ge10$ passes'' is a statement about this set only, not about all length pairs: read over all pairs it fails, for example at $(k,\ell,p,q)=(4,3,11,10)$, but $(4,3)$ is one of the interval pairs of \S\ref{sec:intervals} and never reaches this test. Likewise $(8,7,11,10)$ escapes both counts and lies strictly inside the interval $(1,6/5)$ of a rank record for $(8,7)$, so no further certificate is needed.
+
+\paragraph{Counting convention.} The unit of counting here is an admissible quadruple $(k,\ell,p,q)$, with $\rho=p/q$ in lowest terms; distinct quadruples may share the same rational slope. In the order of evaluation of \srcfile{verify_ranges.py}{\texttt{verify\_ranges.py}}, $566{,}535$ quadruples reach the translation test. Of these, $564{,}076$ pass with $(w,x,y)=(3,1,1)$. Only the remaining $2{,}459$ are tested with $(4,2,1)$, which accounts for a further $31$. Thus $564{,}107=564{,}076+31$ quadruples pass the translation test, and the remaining $2{,}428$ pass the projected rank test of \S\ref{sec:rank}:
+\[
+ 566{,}535=564{,}076+31+2{,}428 .
+\]
+We reproduced these counts, and the $13{,}259$ pairs of the large-denominator test, with our own programs; the $31$ quadruples that need $(4,2,1)$ have $\ell\in\{5,6,8,9,10,12\}$.
+\paragraph{A shorter sufficient count.}
+In the cubic case keep $0\le b<B$ and $J$ odd, so $v\equiv B\bmod 2$.
+The values of $J$ are the odd integers from $-2B+1$ to $2B-1$, each
+once. In each residue class modulo $2q$ number the layers from zero
+in any order. Put
+\[
+ h_q=\lfloor2B/q\rfloor,\quad t=2B-h_q q,\quad
+ T=q\binom{h_q}{2}+h_qt,\qquad
+ \delta=(\lfloor B/2\rfloor-1)k-3B+(B\bmod2).
+\]
+There are $t$ classes of size $h_q+1$ and $q-t$ of size $h_q$, so the
+sum of the indices is $T$. At index $i$ take
+$0\le a<(r-1)A-1+\rho J-3i$. The same bound $a<k$ applies.
+A tie of size $s$ uses different layers of a single class by
+Lemma~\ref{lem:tiebin}, so its slack exceeds $3(s-1)$.
+For the count, $\sum J=0$ and $\sum(r-1)=B-(B\bmod2)$.
+Indeed for even $B$ each row contributes $B/2$ layers, and for odd
+$B$ the even rows contribute $(B+1)/2$ each and the odd rows $(B-1)/2$.
+Summing over the two first parities, the excess over the row bound is
+at least
+\[
+ (B-(B\bmod2))A-2B-3T-kH_\ell(v)=\delta-3T.
+\]
+Consequently $\delta>3T$ suffices by Corollary~\ref{cor:one}.
+
+For $\delta>0$, set $j=1+\lfloor\delta/(3B)\rfloor$.
+Write $F(i)=12Bi-3qi(i+1)$, so $F(h_q)=6T$. If $h_q<j$ then
+$qj>2B$ gives $F(j)<6B(j-1)\le2\delta$, and also
+$F(h_q)<2\delta$ using $q(h_q+1)>2B$ (use $\delta>0$ if $h_q=0$).
+If $h_q>j$ then $q(j+1)\le2B$ gives $F(j)\ge6Bj>2\delta$,
+and $qh_q\le2B$ gives $F(h_q)\ge6B(h_q-1)>2\delta$.
+The remaining case is equality of the two indices. Thus the strict test
+is equivalent to $F(j)<2\delta$, or
+\[
+ q\ge\max\left(1,1+\left\lfloor\frac{12Bj-2\delta}{3j(j+1)}\right\rfloor\right).
+\]
+The minimum $\delta$ on the finite list is $6$. Integer checks give
+$560{,}037$ successes and $6{,}498$ remaining quadruples, including
+$77$ with equality. The latter stay in the remainder. Lean checks this
+threshold equivalence in \texttt{DDeltaCut}. For $5\le\ell\le55$ the column sum is checked in
+\texttt{DDeltaColumns}. The formal argument orders each class by decreasing
+weight. Its total fee is unchanged by this reordering. To move the relation
+to the step-one grid, a translation can only lower each of $a,b$, with
+$r$ fixed. Its inverse has the same property. Since the exponent is strictly
+increasing in each coordinate, translating back shows that every nonzero
+term of maximal exponent came from the original support at that same pair
+of coordinates. It is precisely this level that pays the separation cost.
+The files \texttt{DShiftTop} and \texttt{DDeltaExit} prove exclusion for both pole
+types. The $224$ intervals of \texttt{DShort} add $1{,}255$ unconditional
+length pairs. Applying the sharper thresholds of D.3.2 for $10\le\ell\le30$ at this stage removes another
+$925$ pairs and $991$ cubic records, after the strict test. With $32$ local
+rank proofs used for another $30$ length pairs, the remaining finite
+data comprise $3{,}048$ cubic, $31$ quartic and
+$2{,}396$ rank records. These records are checked by \texttt{DRanksClosed}
+and the $144$ groups of cells assembled in \texttt{DFiniteClosed}.
+The independent count in \texttt{scripts/counts.py} partitions the remainder as
+$6{,}498=991+32+3{,}048+31+2{,}396$. The equality cases are already included.
+
+\clearpage
+\subsubsection{The projected rank criterion for cubic differentials}\label{sec:rank}
+\setcounter{theorem}{0}
+\renewcommand{\thetheorem}{D.4.3.\arabic{theorem}}
+\renewcommand{\theHtheorem}{D.4.3.\arabic{theorem}}
+\setcounter{equation}{0}
+\renewcommand{\theequation}{4.3\alph{equation}}
+\renewcommand{\theHequation}{D.4.3.\arabic{equation}}
+Set $w=3$, $x=y=h=1$. Write a column index as $(r,d,e)$ for the monomial $X^dY^eT^r$, where $0\le r\le3$ and $d,e\ge0$ are integers. Here $d,e$ are exponents. Put
+\[
+ D_r=(r-1)A+(2-r)B\rho-1-\rho,\qquad D(r,d,e)=D_r-d-\rho e .
+\]
+Fix a parity $(u,v)$, so $d+Ar\equiv u$ and $e+B(3-r)\equiv v$ modulo two. By Lemma~\ref{lem:rows} the integer column of \eqref{eq:jet} is
+\begin{equation}\label{eq:original}
+ C_{rde}(i,j)=X_i^dY_j^e W_i^r Z_j^{3-r}
+\end{equation}
+on the $H_k(u)H_\ell(v)$ representatives. We seek one column of positive slack $s$ in the span of columns of strictly greater slack. All comparisons of slacks are over $\Q$, even when ranks are computed modulo a prime.
+
+\begin{lemma}[Bounds on useful columns]\label{lem:box}
+If $k>\ell\ge3$ and \eqref{eq:slope} holds, every positive-slack cubic column has $0\le d\le A$, $0\le e\le B$. In a nonempty positive-slack parity class one may therefore take $s$ to be its least positive slack.
+\end{lemma}
+\begin{proof}
+The affine function $r\mapsto D_r$ has endpoints
+$D_0=-k+(2B-1)\rho$ and $D_3=2A-1-\ell\rho$.
+Since $B\rho<k$, $D_0<k-\rho$ and $D_0<(B-1)\rho$.
+Since $A\le\ell\rho$, $D_3\le A-1$ and $D_3\le\ell\rho-1$.
+Thus every $D_r$ is less than both $k$ and $\ell\rho$. The strict inequality $d+\rho e<D_r$ proves the bounds.
+\end{proof}
+
+\noindent For comparison with \srcfile{verify_ranges.py}{\texttt{cubic} in Liu's range verifier}, write $\rho=p/q$ in lowest terms. For fixed $r,e$ of the required second parity, let $d_0=(u-Ar)\bmod 2$ and $t=qD_r-pe-qd_0$. The scaled slacks for $d=d_0+2j$ are $t-2qj$. If $t>0$, the smallest positive one is $1+((t-1)\bmod 2q)$, attained at $j=\lfloor(t-1)/(2q)\rfloor$. Otherwise there is none. Taking the minimum over $0\le r\le3$ and the nonempty lists with $0\le e\le B$ yields $qs$, with $s$ the least positive slack of the parity. The argument below works for \emph{any} chosen positive-slack column.
+
+\subsubsection*{The two orthogonal bases}
+Let $\pi$ be an odd prime greater than $\max(A,B)$. All nodes on either grid remain distinct in $\F_\pi$, and all $W_i,Z_j$ are units since the factorials up to $A,B$ are units. Work on the spaces of functions on each grid with the symmetric bilinear forms
+\[
+ \langle F,G\rangle_X=\sum_{i=0}^A F(X_i)G(X_i),\qquad
+ \langle F,G\rangle_Y=\sum_{j=0}^B Z_j^2 F(Y_j)G(Y_j).
+\]
+A squared norm here means a self-pairing. It can vanish for a nonzero vector over a finite field.
+
+\begin{lemma}[Recurrence and parity]\label{lem:orth}
+On either grid, write $z$ for its coordinate, $N$ for its largest index, and $\langle\, ,\,\rangle$ for the corresponding form over $\F_\pi$ above. Form monic polynomials $L_0=1$, $L_1=z$, and for $1\le a<N$ set
+\[
+ h_a=\langle L_a,L_a\rangle,\qquad
+ L_{a+1}=zL_a-\frac{h_a}{h_{a-1}}L_{a-1},
+ \qquad h_0=\langle1,1\rangle .
+\]
+Assume each computed norm through $h_N=\langle L_N,L_N\rangle$ is nonzero. Then the $L_a$ have degree $a$, satisfy $L_a(-z)=(-1)^aL_a(z)$ and give an orthogonal basis on the grid.
+\end{lemma}
+\begin{proof}
+Monicity and parity follow inductively from the recurrence. The grid and weights are symmetric, so odd functions sum to zero with these weights. In particular $L_1\perp L_0$ and $\langle zL_a,L_a\rangle=0$. Suppose orthogonality holds through $a$. For $j\le a-2$, $\langle zL_a,L_j\rangle=\langle L_a,zL_j\rangle=0$ as $zL_j$ has degree less than $a$. For $j=a-1$, $zL_{a-1}-L_a$ has degree less than $a$, so the pairing is $h_a$. Subtracting $(h_a/h_{a-1})L_{a-1}$ cancels precisely this component. This proves the induction. Evaluation of polynomials of degree at most $N$ on $N+1$ distinct nodes is an isomorphism by the root bound, so these monic polynomials give a basis.
+\end{proof}
+
+Denote the first basis by $H_a(X)$ and the second by $G_b(Y)$, with norms $h_a$ and $g_b$. Here $H_a(X)$ denotes a polynomial, distinct from the parity count in \eqref{eq:count}. In the rest of \S\ref{sec:rank} the \emph{field hypotheses} mean $\pi$ is an odd prime greater than $\max(A,B)$ and both lists of norms in Lemma~\ref{lem:orth} are nonzero.
+
+\begin{lemma}[Coordinates of the parity space]\label{lem:coordinates}
+Under the field hypotheses, fix $u,v\in\{0,1\}$. Divide each row of \eqref{eq:original} by $W_iZ_j^2$. On the full grid the resulting columns
+\[
+ C'_{rde}(i,j)=W_i^{r-1}Z_j^{1-r}X_i^dY_j^e
+\]
+of this parity belong to the space $\mathcal V=\{F:\ F(A-i,j)=(-1)^{u-A}F(i,j),\ F(i,B-j)=(-1)^{v}F(i,j)\}$ of functions on the full grid over $\F_\pi$. Restriction to the original representatives is an isomorphism from $\mathcal V$ to $\F_\pi^{H_k(u)H_\ell(v)}$. A basis of $\mathcal V$ is $H_aG_b$ for
+\[
+ \mathcal B=\{(a,b):0\le a\le A,\ 0\le b\le B,\quad
+ a\equiv u-A,\ b\equiv v\pmod2\}.
+\]
+In this basis the coefficient at $(a,b)$ of $C'_{rde}$ is
+\begin{equation}\label{eq:projection}
+ \frac{1}{h_a g_b}
+ \underbrace{\left(\sum_i H_a(X_i)W_i^{r-1}X_i^d\right)
+ \left(\sum_j G_b(Y_j)Z_j^{3-r}Y_j^e\right)}_{M_{(a,b),(r,d,e)}} .
+\end{equation}
+\end{lemma}
+\begin{proof}
+The two exponents determining the signs are $d+A(r-1)$ and $e+B(1-r)$. The second differs from $e+B(3-r)$ by $-2B$. A centre on the first grid exists only if $A$ is even, when the first sign is unchanged by scaling. On either axis a negative sign forces the central value to vanish since $\pi\ne2$. All other values extend uniquely by reflection from the representatives, establishing the isomorphism.
+
+Products of the two bases form a basis on the full grid, by successive expansion in each variable. Each product is an eigenvector of both reflections, so exactly the indicated products span the specified simultaneous eigenspace. The coefficient is obtained by pairing with $H_aG_b$ using the product weights and dividing by its norm. The second weight $Z_j^2$ changes $1-r$ to $3-r$, proving \eqref{eq:projection}.
+\end{proof}
+
+\subsubsection*{Eliminating the two middle families}
+Fix $s>0$ and define two subsets of $\mathcal B$ by
+\[
+ \begin{aligned}
+ \mathcal B_1&=\{(a,b)\in\mathcal B:a+\rho b<D_1-s\},\\
+ \mathcal B_2&=\{(a,b)\in\mathcal B:(A-a)+\rho(B-b)<D_2-s\},\\
+ \mathcal C&=\mathcal B\setminus(\mathcal B_1\cup\mathcal B_2).
+ \end{aligned}
+\]
+Equality at a cut is retained in the complement unless the other strict inequality holds.
+
+\begin{lemma}[Opposite triangular expansions]\label{lem:tri}
+Assume the field hypotheses, \eqref{eq:slope}, a fixed parity $(u,v)$ and $s>0$. For $r=1,2$ the normalized columns $C'_{rde}$ of this parity and slack strictly greater than $s$ span exactly the coordinate space generated by $H_aG_b$ with $(a,b)\in\mathcal B_r$.
+\end{lemma}
+\begin{proof}
+By Lemma~\ref{lem:box} we may restrict to $0\le d\le A,0\le e\le B$. For $r=1$ the column is $X^dY^e$; here $d+A\equiv u$ and $e+2B\equiv v$, so $d\equiv u-A$, $e\equiv v$ modulo two, and $(d,e)\in\mathcal B_1$, and every such pair occurs. Monicity gives coefficient one at $(d,e)$ and all other indices have $a\le d,b\le e$ with at least one strict. Parity and the cut are preserved. Ordering by increasing $a+\rho b$ gives a triangular matrix with unit diagonal.
+
+For $r=2$ the column is $(W_iX_i^d)(Y_j^e/Z_j)$. To locate its first coefficient, note that for a polynomial $S$ of degree at most $A$,
+\[
+ \sum_i W_i S(X_i)=(-1)^A 2^A A!\,[X^A]S .
+\]
+Indeed the $A$-fold forward difference of step two at $-A$ has coefficients $(-1)^{A-i}\binom Ai$. Each difference lowers a positive degree $j$ by one and multiplies the leading coefficient by $2j$. This proves the formula, including the zero result for smaller degrees. The same calculation gives $(-1)^B2^B B!\,[Y^B]S$ on the second grid for degree at most $B$.
+
+Consequently $\sum_i W_iX_i^d H_a(X_i)$ vanishes for $a<A-d$ and is $C_A\ne0$ for $a=A-d$. The second pairing is $\sum_j Z_jY_j^eG_b(Y_j)$ because the weight cancels one reciprocal. It vanishes for $b<B-e$ and is $C_B\ne0$ for $b=B-e$. Division by the norms preserves both pivots. Thus the corner is $(A-d,B-e)$, with nonzero coefficient, and all other terms have weakly larger indices, at least one strictly larger.
+
+For $r=2$, $d\equiv u$ and $e\equiv v-B$ modulo two. The corner map is therefore a bijection from the eligible exponent pairs to $\mathcal B_2$, with inverse $d=A-a,e=B-b$. Moving to larger indices preserves its cut. Ordering the corners by increasing $(A-a)+\rho(B-b)$ gives a triangular matrix with nonzero diagonal. In each ordering ties may be broken arbitrarily since every off-diagonal contribution strictly decreases the ordering quantity.
+\end{proof}
+
+\begin{lemma}[Lifting a rank bound]\label{lem:lift}
+Let $N$ be an $m_0\times n_0$ integer matrix and $\pi$ a prime. If its reduction has rank $r_0$ over $\F_\pi$, then $N$ has rank at least $r_0$ over every field of characteristic zero. In particular full row rank lifts.
+\end{lemma}
+\begin{proof}
+For $r_0=0$ there is nothing to prove. Otherwise choose an $r_0$-rowed square minor with nonzero determinant modulo $\pi$. Reduction commutes with determinants by the permutation formula. Its integer determinant is therefore not divisible by $\pi$ and is nonzero. The canonical map from $\Z$ to any field of characteristic zero is injective, so this same minor remains invertible there.
+\end{proof}
+
+\begin{theorem}[Projected rank criterion]\label{thm:rank}
+Let $k>\ell\ge3$, $m,n\ge1$ satisfy \eqref{eq:slope}, and take $w=3$, $x=y=1$. Fix a parity $(u,v)$ and an actual column $\sigma=(r_*,d_*,e_*)$ in it of slack $s>0$, and form $\mathcal B_1,\mathcal B_2,\mathcal C$ with this $s$. Assume the field hypotheses at $\pi$. Let $\mathcal T$ be any subset of the columns in that parity with $r\in\{0,3\}$ and slack strictly greater than $s$. If
+\begin{equation}\label{eq:test}
+ \operatorname{rank}_{\F_\pi}
+ \big(M_{(a,b),(r,d,e)}\big)_{(a,b)\in\mathcal C,\ (r,d,e)\in\mathcal T}
+ =|\mathcal C|,
+\end{equation}
+where $M$ is the numerator in \eqref{eq:projection}, then no candidate exists. The condition holds automatically if $\mathcal C$ is empty.
+\end{theorem}
+\begin{proof}
+Project $\mathcal V$ onto the coordinates in $\mathcal C$. The kernel is the span of the basis elements in $\mathcal B_1\cup\mathcal B_2$. By Lemma~\ref{lem:tri} this is exactly the span of the two middle families of greater slack. By \eqref{eq:projection}, multiplying each projected row by the unit $h_ag_b$ gives the matrix in \eqref{eq:test}. Full row rank means the projected columns of $\mathcal T$ span the quotient. Given any vector in $\mathcal V$, subtract a combination of those columns matching its projection. The difference is in the kernel and is a combination of the middle columns. Thus together the chosen columns and both middle families span $\mathcal V$.
+
+By Lemma~\ref{lem:coordinates}, restricting to the representatives and undoing the row scalings gives full row rank modulo $\pi$ for the \emph{original integer matrix} \eqref{eq:original} on these greater-slack columns. Apply Lemma~\ref{lem:lift} to that matrix. Over $\Q$ its columns therefore span $C_\sigma$, say $C_\sigma=\sum_\tau b_\tau C_\tau$. The polynomial
+\[
+ R=X^{d_*}Y^{e_*}T^{r_*}-\sum_{\tau=(r,d,e)} b_\tau X^dY^eT^r
+\]
+satisfies \eqref{eq:jet} by Lemma~\ref{lem:rows}, since the relation holds on the parity representatives. Its coefficient at $\sigma$ is one and all other slacks are strictly larger than $s$. Proposition~\ref{prop:vanish} now excludes either type of pair.
+\end{proof}
+\leangap{\texttt{rank\_test} (\texttt{DRank43Thm.lean}) is proved for type \textup{(P)} on the step-two grid, with the rank certified by \texttt{RankCert}. For type \textup{(L)}, \texttt{rank\_test\_two} and \texttt{rank\_test\_two\_of\_prod} (\texttt{DRank43Two.lean}) give the same conclusion.}
+
+\noindent A successful test on a subset suffices because adding columns preserves surjectivity. Failure on a subset, or failure of a norm test at one prime, yields no exclusion by this theorem. For $\pi=100003$ primality can be checked by trial division through $316$, since $316^2<100003<317^2$. All norm tests still have to be made on the grids in use.
+
+\begin{example}[A six-row projection]\label{ex:six}
+Take $k=8,\ell=5,\rho=10/7$, parity $(u,v)=(1,0)$ and $\pi=100003$. This slope belongs to $[7/5,2)$. The four values of $7D_r$ are $14,23,32,41$. Choose $\sigma=(3,0,4)$, of slack $s=1/7$. This is the least possible positive slack because $7D(r,d,e)$ is integral.
+
+The coordinate set $\mathcal B$ consists of even $a$ from $0$ to $6$ and even $b$ from $0$ to $4$. The first cut reads $7a+10b<22$ and the second $7(7-a)+10(4-b)<31$. They give
+\[
+ \mathcal B_1=\{(0,0),(0,2),(2,0)\},\qquad
+ \mathcal B_2=\{(4,4),(6,2),(6,4)\}.
+\]
+The recurrence in Lemma~\ref{lem:orth} gives, in order of increasing degree, the two lists of norms modulo $\pi$
+\[
+ \begin{aligned}
+ (h_a)_{a=0}^7&=(8,168,2688,38016,49135,35407,62164,41997),\\
+ (g_b)_{b=0}^4&=(70,160,72089,23687,89493).
+ \end{aligned}
+\]
+In particular all divisors in \eqref{eq:projection} are units. Order the rows as follows; $\mathcal T$ consists of all six eligible columns with $r\in\{0,3\}$.
+\[
+\begin{aligned}
+ \mathcal C&:\ (0,4),\ (2,2),\ (2,4),\ (4,0),\ (4,2),\ (6,0),\\
+ \mathcal T&:\ (0,1,0),\ (3,2,2),\ (3,4,0),\ (3,0,2),\ (3,2,0),\ (3,0,0).
+\end{aligned}
+\]
+The scaled slacks of these six columns are $7,7,13,21,27,41$, all greater than one. The numerator in \eqref{eq:projection} gives the matrix
+\[
+ \begin{pmatrix}
+ 91192&3650&12295&7091&55760&39284\\
+ 34736&92703&47653&37540&36914&10451\\
+ 35679&44657&65481&54745&41371&30820\\
+ 58488&74366&44570&5963&84298&88248\\
+ 40106&64232&83252&78896&95977&75690\\
+ 64170&2477&89670&3829&12810&12979
+ \end{pmatrix}.
+\]
+Elimination by subtracting multiples of earlier rows, without row exchanges or rescaling, gives successive pivots
+\[
+ 91192,\quad 37280,\quad 6346,\quad 81881,\quad 89075,\quad 67191 .
+\]
+Their product gives determinant $61450$ modulo $100003$. Hence Theorem~\ref{thm:rank} rules out both pole types for these lengths and this slope. This example illustrates a single certificate. It gives no coverage assertion for other slopes.
+\end{example}
+
+\renewcommand{\thetheorem}{D.\arabic{subsection}.\arabic{theorem}}
+\renewcommand{\theHtheorem}{D.\arabic{subsection}.\arabic{theorem}}
+\renewcommand{\theequation}{\arabic{equation}}
+\renewcommand{\theHequation}{\arabic{equation}}
+\setcounter{equation}{10}
+\clearpage
+\subsection{Higher derivatives for the small lengths}
+Use the weight-$w$ polynomials $B_d$ of order $o$ in
+\srcfile{small-jets.json}{\texttt{small-jets.json}}.
+In a local coordinate $z$ let $U,V$ denote the coefficients of the
+one-forms of D.1 in that coordinate and put
+\[
+ F_i=U^{(i-1)}/(i-1)!,\qquad G_i=V^{(i-1)}/(i-1)!\quad(1\le i\le o).
+\]
+The verifier checks bidegrees $(u_d,v_d)$, weight $w$ (subscript as
+weight) and $D_h B_d=0$ for $2\le h\le o$. Here $D_h$ is the derivation
+sending $F_i$ to $iF_{i-h+1}$ if $i\ge h$ and to zero otherwise,
+and likewise for $G_i$. This is the first variation under substitution
+$z\mapsto z+\epsilon z^h$ in a local primitive followed by differentiation.
+On truncated jets the flow acts by the exponential of this derivation,
+so fixes $B_d$. Matching coefficients successively in orders $2$ through
+$o$ expresses every change tangent to the identity as such a product
+to the needed order. Scaling supplies the factor of weight $w$. This
+proves the transformation rule on the regular locus, hence also as a
+meromorphic identity.
+
+Set $P_{x,s}(X)=\prod_{X_i\ne0}(X-X_i)^x$ times $X^s$ if $k$ is odd,
+and define $Q_{y,t_0}$ analogously on the other grid.
+Each record of \srcfile{small-identities.json}{\texttt{small-identities.json}}
+gives the parameters, a slope interval or singleton, a distinguished
+pair $(I,J)$ and rows $(d,a,b,C)$. Form
+\[
+ \Omega=P_{x,s}(f)Q_{y,t_0}(g)
+ \sum_{d,a,b,C} C f^a g^b B_d(F,G)(\dd z)^w .
+\]
+
+\paragraph{Regularity.}
+At a common mark $(X_\alpha,Y_\beta)$ with local degrees $e,d'$,
+write the first form as $eW_\alpha\,\dd u/u+\dd H(u)$.
+Taking $z=u\exp(H(u)/(eW_\alpha))$ absorbs its regular part. Thus
+\[
+ z^i F_i=eW_\alpha(-1)^{i-1},\qquad
+ z^i G_i=Z_\beta\big(d'(-1)^{i-1}+T_i\big),\qquad \ord_z T_i\ge i .
+\]
+The final bound follows by differentiating the regular part of the
+second form. Let $h_1,h_2$ be the multiplicities in the prefactors
+at the two levels. Taylor expand $f^a g^b$ in the level differences.
+At Taylor indices $i,j$ collect the coefficient of each monomial
+$\prod_{\nu\in D}T_\nu$, with $D$ a multiset, after extracting the
+factor $z^{-w}$. That coefficient must vanish whenever
+\[
+ e(h_1+i)+d'(h_2+j)+\sum_{\nu\in D}\nu<w.
+\]
+This suffices term by term, and only finitely many tests occur since
+$h_1,h_2\ge1$. At a lone mark weight bounds the jet pole order by $w$,
+and the prefactor removes at least one order.
+
+\paragraph{Leading coefficient.}
+Work locally with $\dd\xi=\dd t/t$ away from the poles. As $t$ tends
+to infinity, $f\sim\lambda t^m$, $g\sim\mu t^n$.
+The first form has coefficient asymptotic to
+$C_A m\lambda^{-A}t^{-mA}$ in $\xi$. Applying $t\,\dd/\dd t$ multiplies
+the leading coefficient by $-mA$. A row therefore has exponent at most
+$-m(I'+\rho J')$ in the coefficient of $(\dd\xi)^w$, where
+\[
+ I'=Au_d-\deg P_{x,s}-a,\qquad J'=Bv_d-\deg Q_{y,t_0}-b.
+\]
+After extracting $m^w\lambda^{-I'}\mu^{-J'}$, compute the leading
+constant by replacing
+\[
+ F_i\mapsto C_A(-A)^{i-1}/(i-1)!,\qquad
+ G_i\mapsto C_B(-B)^{i-1}\rho^i/(i-1)! .
+\]
+Check $I'+\rho J'\ge I+\rho J>0$ by affine endpoint tests.
+In the interior only the identical affine function can tie the minimum.
+At any included left endpoint, including a singleton, evaluate the
+sum for each tied pair separately. The distinguished sum must be
+nonzero and every other tied sum must vanish, so the unknown leading
+coefficients cannot cause cancellation.
+
+For the interior let $S$ be the distinguished sum cleared of denominators.
+If $(1+z)^w S((L+Hz)/(1+z))$ has at least one nonzero coefficient and
+all nonzero coefficients have the same sign, it cannot vanish at $z>0$.
+Otherwise remove powers of the variable, rational linear factors with roots
+outside the open interval, and integer content. For a nonconstant remainder
+use a prime for which its degree is unchanged and it has no root in the
+prime field. A reduced rational root with denominator prime to this
+prime would reduce to a root. A denominator divisible by it would force
+the leading coefficient to vanish modulo the prime by homogenization.
+
+The integer checks in \srcfile{verify_small.py}{\texttt{verify\_small.py}}
+succeed on all $144$ records. Thus $\Omega$ is nonzero, while its
+coefficient in $(\dd t)^w$ is $O(t^{-w-1})$ at infinity. In case
+\textup{(L)} the same positive slack bound in the reciprocal coordinate
+makes the coefficient $O(t^{1-w})$ at zero. Hence multiplying the
+coefficient by $t^{w-1}$ in \textup{(L)}, or by $(t-t_*)^{w-1}$
+at the possible unmatched point in \textup{(P)}, gives a polynomial
+tending to zero. This contradiction excludes both types.
+The Lean proofs in \texttt{TriReal}, \texttt{TriAll48} and \texttt{TriAll96}
+use expansions in both sets of jet variables at the marked points.
+For nonvanishing, $137$ records use a sign test and $7$ use modular reduction.
+
+
+\begin{theorem}[Finiteness for ordered blocks]\label{main}
+For every $k\ge\ell\ge3$ the set $\mathcal A_{k,\ell}$ is finite.
+\end{theorem}
+\begin{proof}
+If it were infinite, Theorem~\ref{thm:reduction} and
+Proposition~\ref{prop:slope} would give a marked pair in the slope window
+\eqref{eq:slope}. Proposition~\ref{prop:diagonal} rules out $k=\ell$.
+For $k>\ell$ the exclusions in Appendix~D cover the entire window for
+both pole types, giving a contradiction.
+\end{proof}
+
+\medskip
+\phantomsection
+\section*{Corrections and completed steps}
+\markboth{Corrections and completed steps}{}
+\addcontentsline{toc}{section}{Corrections and completed steps}
+\noindent The comparisons below refer to Liu's main text \cite{liu} and Appendix D \cite{D} at the revision linked on page one. We distinguish changes in formulation from details supplied in the proofs.
+
+\begin{enumerate}[label=\arabic*.,leftmargin=1.65em,itemsep=.65ex]
+\item \textbf{Route and scope of the reduction.} Section~\ref{sec:red} replaces \cite[Theorem A]{height} and Siegel's theorem by the Belyi polynomial, the joint radical bound and the radical inequality on curves of \cite{oailean}, as in the Lean development; the original route is Remark~\ref{rem:original}. Theorem~\ref{thm:reduction} stops at the core data, before the slope interval, and Proposition~\ref{prop:slope} is proved inside the core exclusion. Lemmas~\ref{lem:poles}--\ref{lem:upper} detail bounded denominators and the change between total degree in Appendix A and order per pole in Appendix D. Equal pole orders $m=n$ are excluded locally in Lemma~\ref{lem:count}: for polynomials by the local Proposition of \cite[\S2]{power} and its affine exclusion, for Laurent pairs by a quadratic trace argument. The global finiteness theorem of \cite{power}, whose \S1 uses Siegel's theorem, is not used.
+\item \textbf{Orders in Appendix D, \S1.} Lemma~\ref{lem:orders} separates the power of $t$ in a coefficient from the order of a differential at infinity. It records the factor $(-1)^w$ at zero. Proposition~\ref{prop:vanish} uses $mD\in\Z$ and gives the polynomial multiplier for the unmatched-point case.
+\item \textbf{Equation count.} Lemma~\ref{lem:rows} specifies the row scaling in the saturated case of \eqref{eq:row}. At a centre it is the parity of the \emph{Taylor row}, including the Taylor index, that determines whether the row is zero.
+\item \textbf{Translation in Appendix D, \S2.} Lemmas~\ref{lem:preserve} and~\ref{lem:top} check both end levels, the reciprocal $Z$-ratio, and possible cancellation of the coefficient at the maximal shift. Proposition~\ref{prop:moments} extracts a prescribed coefficient even if the translated polynomial is zero. Corollary~\ref{cor:two} gives the isolating polynomial and its exact nonzero value.
+\item \textbf{Projection in Appendix D, \S4.3.} The statement that a column starts at degree $A-d$ or $B-e$ requires the corresponding exponent bound. Lemma~\ref{lem:box} proves both bounds from \eqref{eq:slope}. Lemmas~\ref{lem:orth}--\ref{lem:tri} supply the norm hypotheses, the change in first parity after scaling, and both triangular span equalities.
+\item \textbf{Passage to characteristic zero.} Theorem~\ref{thm:rank} returns to the integer matrix before applying the minor argument of Lemma~\ref{lem:lift}. This avoids lifting a chosen finite-field basis or the coefficients of a modular dependence. Example~\ref{ex:six} is an additional worked calculation.
+\item \textbf{The seam at $k=234$.} This item records a range of validity, not a correction. The pair-level form of (9) at $q=1$ reaches $k=234$ only for $31\le\ell\le120$. It is used together with the bound $\ell\le107$, which (9) gives at the level of slopes; see the paragraph at the start of the finite range.
+\end{enumerate}
+
+\begingroup
+\small
+\phantomsection
+\addcontentsline{toc}{section}{References and mathematical inputs}
+\renewcommand{\refname}{References and mathematical inputs}
+\begin{thebibliography}{99}
+\setlength{\itemsep}{.4ex}
+\bibitem{liu} P. Liu,
+\href{https://github.com/peilinliu66-dev/number-theory-notes/blob/1cc7ace8ca2f4c33eba378d5360543f47472cc1d/JSP-000773.md}{\emph{Finiteness for disjoint blocks of consecutive integers with the same prime divisors}}, version 1, 13 December 2026.
+\bibitem{eqB} P. Liu, \srcfile{Erdos-931-equal-lengths.md}{\emph{Finiteness for two blocks of the same length at least four}}, Appendix B of \cite{liu}, with the tables for lengths four to six.
+\bibitem{eqC} P. Liu, \srcfile{Erdos-931-triples.md}{\emph{Finiteness for two disjoint triples with equal prime support}}, Appendix C of \cite{liu}, with the three jet and coefficient tables.
+\bibitem{D} P. Liu, \srcfile{Unequal-lengths.md}{\emph{Unequal lengths and the translation of differentials}}, Appendix D of \cite{liu}, especially \S\S1, 2, 4.3. See also \srcfile{verify_ranges.py}{\texttt{verify\_ranges.py}}.
+\bibitem{boundary} P. Liu, \srcfile{Erdos-931-strict-degree-bound.md}{\emph{A strict degree bound for two marked intervals}}, Appendix A of \cite{liu}, including \S5.
+\bibitem{power} P. Liu, \href{https://github.com/peilinliu66-dev/number-theory-notes/blob/91db66fdde17e974c5cecf371941b7efee8b918a/Erdos-931-power-separation.md}{\emph{Power separation for disjoint blocks with equal prime divisors}}, \S\S2--3.
+\bibitem{venkat} S. Venkat, \href{https://hexagonmath.org/pdf/2611.00599v1}{\emph{Equal prime divisors in disjoint blocks of consecutive integers}}, \S\S3.1, 3.5, 4.8.
+\bibitem{height} OpenAI, \href{https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/preprints/Vojtas-conjecture-and-strong-Bombieri-Lang-December-11-2026/build/main.tex\#L223-L286}{\emph{Vojta's conjecture and strong Bombieri--Lang}}, Theorem A, effective truncated height inequality.
+\bibitem{oailean} OpenAI, Lean library in \href{https://github.com/openai/math/tree/0a7d702ba75db81ba09de7600adeefcd637588c1/lean}{\texttt{openai/math}} at commit \texttt{0a7d702}: \texttt{BelyiPolynomial} (\texttt{exists\_belyi}); \href{https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/Vojta/Unbounded/LinearForms/Bounds.lean}{\texttt{LinearForms/Bounds.lean}} (\texttt{jointRadicalBound}); \href{https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/Vojta/Unbounded/Four/Sufficiency/CurveEstimateStatement.lean}{\texttt{Four/Sufficiency/CurveEstimateStatement.lean}} (\texttt{Sufficiency}), with its unconditional assembly as in \href{https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/Vojta/Unbounded/Four/ExceptionOfHeightBounds.lean}{\texttt{Four/ExceptionOfHeightBounds.lean}}.
+\bibitem{belyi} G. V. Belyi, On Galois extensions of a maximal cyclotomic field, \emph{Math. USSR Izv.} \textbf{14} (1980), 247--256.
+\end{thebibliography}
+\markboth{Corrections and completed steps}{}
+\endgroup
+\end{document}
